@@ -1,146 +1,458 @@
 import { useState } from 'react';
+import mockGejala from '../data/mockGejala.json';
 import {
   BiodataForm,
   type BiodataUser,
 } from '../components/consultation/BiodataForm';
+import {
+  QuestionnaireStepper,
+  type GejalaItem,
+} from '../components/consultation/QuestionnaireStepper';
 
 export default function ConsultationPage() {
-  const [step, setStep] = useState<'biodata' | 'questionnaire'>('biodata');
+  const [step, setStep] = useState<'biodata' | 'questionnaire' | 'result'>(
+    'biodata'
+  );
   const [biodata, setBiodata] = useState<BiodataUser>({
     namaInisial: '',
     usia: '',
     jenisKelamin: '',
   });
+  const [jawaban, setJawaban] = useState<Record<string, number>>({});
+
+  const gejalaList = mockGejala as GejalaItem[];
 
   const handleBiodataSubmit = (data: BiodataUser) => {
     setBiodata(data);
     setStep('questionnaire');
   };
 
-  return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-teal-50/40 to-emerald-50/60 px-4 py-10 sm:py-14">
-      {/* Dekorasi Ambient Background Halus */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-teal-200/30 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-0 h-80 w-80 rounded-full bg-emerald-200/30 blur-3xl"
-      />
+  const handleAnswerChange = (gejalaId: string, cfUser: number) => {
+    setJawaban((prev) => ({
+      ...prev,
+      [gejalaId]: cfUser,
+    }));
+  };
 
+  const handleReset = () => {
+    setJawaban({});
+    setStep('biodata');
+  };
+
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-[#E5F3E8] px-4 pt-14 pb-6 sm:py-7">
+      {/* Animasi Melayang 3D Lambat (Non-Distracting) */}
+      <style>{`
+        @keyframes floatMed3D {
+          0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+          50% { transform: translate3d(0, -14px, 0) rotate(3deg); }
+        }
+        @keyframes floatMed3DReverse {
+          0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+          50% { transform: translate3d(0, 12px, 0) rotate(-3deg); }
+        }
+      `}</style>
+
+      {/* TOMBOL KEMBALI KE BERANDA (POJOK KIRI ATAS) */}
+      <a
+        href="/"
+        aria-label="Kembali ke Beranda"
+        className="group absolute top-4 left-4 z-20 inline-flex items-center gap-2 rounded-2xl border-2 border-[#26352B]/15 bg-[#FFFFFF]/95 px-3.5 py-2 text-xs font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.16)] backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:bg-[#FFFFFF] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(38,53,43,0.16)] sm:top-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-sm"
+      >
+        {/* Ikon Panah Kiri + Rumah */}
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#E5F3E8] text-[#26352B] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:bg-[#26352B] group-hover:text-[#FFFFFF]">
+          <svg
+            className="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.5}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
+          </svg>
+        </span>
+        <span>Kembali ke Beranda</span>
+      </a>
+
+      {/* LAYER BACKGROUND ELEMEN 3D MEDIS */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+      >
+        {/* Pola Dot-Grid Halus */}
+        <div className="absolute inset-0 bg-[radial-gradient(#26352B_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.055] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_40%,transparent_100%)]" />
+
+        {/* Ambient Corner Glow (Harmoni Palet Warna Tim) */}
+        <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#FF91AD]/15 blur-3xl" />
+        <div className="absolute -top-20 -right-24 h-80 w-80 rounded-full bg-[#9362BE]/14 blur-3xl" />
+        <div className="absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#FFBD4A]/15 blur-3xl" />
+        <div className="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[#064E3B]/12 blur-3xl" />
+
+        {/* 1. KIRI ATAS (Di Bawah Tombol Beranda): 3D Medical Cross */}
+        <svg
+          className="absolute top-24 left-4 hidden h-36 w-36 opacity-30 drop-shadow-[0_18px_20px_rgba(2,44,34,0.22)] md:block lg:left-12 lg:h-44 lg:w-44"
+          style={{ animation: 'floatMed3D 8s ease-in-out infinite' }}
+          viewBox="0 0 200 200"
+          fill="none"
+        >
+          <defs>
+            <linearGradient
+              id="medCrossFront"
+              x1="30"
+              y1="20"
+              x2="160"
+              y2="170"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#064E3B" />
+              <stop offset="55%" stopColor="#26352B" />
+              <stop offset="100%" stopColor="#17251D" />
+            </linearGradient>
+            <linearGradient
+              id="medCrossHighlight"
+              x1="50"
+              y1="30"
+              x2="130"
+              y2="120"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M84 34H120C126.6 34 132 39.4 132 46V76H162C168.6 76 174 81.4 174 88V124C174 130.6 168.6 136 162 136H132V166C132 172.6 126.6 178 120 178H84C77.4 178 72 172.6 72 166V136H42C35.4 136 30 130.6 30 124V88C30 81.4 35.4 76 42 76H72V46C72 39.4 77.4 34 84 34Z"
+            fill="#022C22"
+          />
+          <path
+            d="M76 26H112C118.6 26 124 31.4 124 38V68H154C160.6 68 166 73.4 166 80V116C166 122.6 160.6 128 154 128H124V158C124 164.6 118.6 170 112 170H76C69.4 170 64 164.6 64 158V128H34C27.4 128 22 122.6 22 116V80C22 73.4 27.4 68 34 68H64V38C64 31.4 69.4 26 76 26Z"
+            fill="url(#medCrossFront)"
+          />
+          <path
+            d="M76 28H112C117.5 28 122 32.5 122 38V70H154C159.5 70 164 74.5 164 80V92C130 85 75 95 24 114V80C24 74.5 28.5 70 34 70H66V38C66 32.5 70.5 28 76 28Z"
+            fill="url(#medCrossHighlight)"
+          />
+        </svg>
+
+        {/* 2. KIRI BAWAH: 3D Wellness Capsule */}
+        <svg
+          className="absolute bottom-10 left-3 hidden h-36 w-36 opacity-30 drop-shadow-[0_18px_20px_rgba(2,44,34,0.2)] md:block lg:left-10 lg:h-44 lg:w-44"
+          style={{ animation: 'floatMed3DReverse 9.5s ease-in-out infinite' }}
+          viewBox="0 0 200 200"
+          fill="none"
+        >
+          <defs>
+            <linearGradient
+              id="capTop"
+              x1="40"
+              y1="40"
+              x2="120"
+              y2="120"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="70%" stopColor="#E5F3E8" />
+              <stop offset="100%" stopColor="#B8D4BE" />
+            </linearGradient>
+            <linearGradient
+              id="capBottom"
+              x1="80"
+              y1="80"
+              x2="165"
+              y2="165"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#064E3B" />
+              <stop offset="60%" stopColor="#26352B" />
+              <stop offset="100%" stopColor="#17251D" />
+            </linearGradient>
+          </defs>
+          <g transform="rotate(-35 100 100)">
+            <path
+              d="M66 55C66 36.2 81.2 21 100 21C118.8 21 134 36.2 134 55V100H66V55Z"
+              fill="url(#capTop)"
+            />
+            <path
+              d="M66 100H134V145C134 163.8 118.8 179 100 179C81.2 179 66 163.8 66 145V100Z"
+              fill="url(#capBottom)"
+            />
+            <rect
+              x="66"
+              y="97"
+              width="68"
+              height="5"
+              fill="#022C22"
+              fillOpacity="0.35"
+            />
+            <rect
+              x="77"
+              y="36"
+              width="11"
+              height="122"
+              rx="5.5"
+              fill="#FFFFFF"
+              fillOpacity="0.45"
+            />
+          </g>
+        </svg>
+
+        {/* 3. KANAN ATAS: 3D Heart & EKG Pulse */}
+        <svg
+          className="absolute top-14 right-4 hidden h-36 w-36 opacity-30 drop-shadow-[0_18px_20px_rgba(2,44,34,0.2)] md:block lg:right-12 lg:h-44 lg:w-44"
+          style={{ animation: 'floatMed3DReverse 8.5s ease-in-out infinite' }}
+          viewBox="0 0 200 200"
+          fill="none"
+        >
+          <defs>
+            <linearGradient
+              id="heart3dFill"
+              x1="35"
+              y1="35"
+              x2="165"
+              y2="165"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#064E3B" />
+              <stop offset="55%" stopColor="#26352B" />
+              <stop offset="100%" stopColor="#17251D" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M106 172C106 172 36 126 36 74C36 51 54 34 76 34C90 34 101 41 106 51C111 41 122 34 136 34C158 34 176 51 176 74C176 126 106 172 106 172Z"
+            fill="#022C22"
+          />
+          <path
+            d="M98 165C98 165 28 119 28 67C28 44 46 27 68 27C82 27 93 34 98 44C103 34 114 27 128 27C150 27 168 44 168 67C168 119 98 165 98 165Z"
+            fill="url(#heart3dFill)"
+          />
+          <path
+            d="M44 64C44 49 55 38 69 38"
+            stroke="#FFFFFF"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeOpacity="0.45"
+          />
+          <path
+            d="M46 96H74L84 74L98 118L112 84L120 96H150"
+            stroke="#E5F3E8"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        {/* 4. KANAN BAWAH: 3D Clinical Shield */}
+        <svg
+          className="absolute right-3 bottom-10 hidden h-36 w-36 opacity-30 drop-shadow-[0_18px_20px_rgba(2,44,34,0.2)] md:block lg:right-10 lg:h-44 lg:w-44"
+          style={{ animation: 'floatMed3D 10s ease-in-out infinite' }}
+          viewBox="0 0 200 200"
+          fill="none"
+        >
+          <defs>
+            <linearGradient
+              id="shield3dFill"
+              x1="40"
+              y1="25"
+              x2="155"
+              y2="175"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="45%" stopColor="#E5F3E8" />
+              <stop offset="100%" stopColor="#9DBAA4" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M106 26L168 50V98C168 139 141 172 106 184C71 172 44 139 44 98V50L106 26Z"
+            fill="#26352B"
+          />
+          <path
+            d="M98 20L160 44V92C160 133 133 166 98 178C63 166 36 133 36 92V44L98 20Z"
+            fill="url(#shield3dFill)"
+            stroke="#26352B"
+            strokeWidth="3"
+          />
+          <rect x="89" y="66" width="18" height="58" rx="6" fill="#26352B" />
+          <rect x="69" y="86" width="58" height="18" rx="6" fill="#26352B" />
+        </svg>
+      </div>
+
+      {/* KONTEN UTAMA */}
       <div className="relative z-10 mx-auto max-w-2xl">
         {/* Header Halaman */}
-        <div className="mb-8 text-center">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-teal-200/70 bg-white/80 px-4 py-1.5 text-xs font-semibold text-teal-700 shadow-sm backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+        <div className="mb-4 text-center">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#26352B]/15 bg-[#FFFFFF]/90 px-4 py-1 text-xs font-semibold text-[#26352B] shadow-sm backdrop-blur-sm">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#26352B]" />
             Sistem Pakar Kesehatan Mental
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#26352B] sm:text-3xl">
             Konsultasi & Skrining Mandiri
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
-            Data pribadimu dijaga kerahasiaannya. Jawab setiap tahap dengan
-            jujur sesuai kondisi yang kamu rasakan seminggu terakhir.
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-[#526458]">
+            Jawab setiap pertanyaan sesuai kondisi yang kamu rasakan selama 2
+            minggu terakhir.
           </p>
         </div>
 
-        {/* Indikator Stepper Atas */}
-        <div className="mx-auto mb-8 flex max-w-sm items-center justify-center gap-3">
-          {/* Step 1 */}
-          <div className="flex items-center gap-2">
+        {/* Indikator Stepper Atas (3 Tahap) */}
+        <div className="mx-auto mb-5 flex max-w-md items-center justify-center gap-2 sm:gap-3">
+          {/* Step 1: Biodata */}
+          <div className="flex items-center gap-1.5">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all duration-300 ${
+              className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all ${
                 step === 'biodata'
-                  ? 'bg-gradient-to-br from-teal-400 to-emerald-500 text-white shadow-[0_6px_14px_-3px_rgba(13,148,136,0.5)]'
-                  : 'bg-emerald-100 text-emerald-700'
+                  ? 'bg-[#26352B] text-[#FFFFFF] shadow-[0_6px_14px_-3px_rgba(2,44,34,0.4)]'
+                  : 'border border-[#26352B]/30 bg-[#FFFFFF] text-[#26352B]'
               }`}
             >
-              {step === 'questionnaire' ? '✓' : '1'}
+              {step === 'biodata' ? '1' : '✓'}
             </div>
-            <span
-              className={`text-xs font-semibold ${
-                step === 'biodata' ? 'text-slate-800' : 'text-emerald-700'
-              }`}
-            >
+            <span className="text-xs font-semibold text-[#26352B]">
               Biodata
             </span>
           </div>
 
-          {/* Garis Penghubung */}
-          <div className="h-1 w-12 overflow-hidden rounded-full bg-slate-200">
+          <div className="h-1 w-8 rounded-full bg-[#26352B]/15">
             <div
-              className={`h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-500 transition-all duration-500 ${
-                step === 'questionnaire' ? 'w-full' : 'w-0'
+              className={`h-full rounded-full bg-[#26352B] transition-all duration-300 ${
+                step !== 'biodata' ? 'w-full' : 'w-0'
               }`}
             />
           </div>
 
-          {/* Step 2 */}
-          <div className="flex items-center gap-2">
+          {/* Step 2: Kuesioner */}
+          <div className="flex items-center gap-1.5">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all duration-300 ${
+              className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all ${
                 step === 'questionnaire'
-                  ? 'bg-gradient-to-br from-teal-400 to-emerald-500 text-white shadow-[0_6px_14px_-3px_rgba(13,148,136,0.5)]'
-                  : 'bg-white text-slate-400 ring-1 ring-slate-200'
+                  ? 'bg-[#26352B] text-[#FFFFFF] shadow-[0_6px_14px_-3px_rgba(2,44,34,0.4)]'
+                  : step === 'result'
+                    ? 'border border-[#26352B]/30 bg-[#FFFFFF] text-[#26352B]'
+                    : 'bg-[#FFFFFF] text-[#657269] ring-1 ring-[#26352B]/15'
               }`}
             >
-              2
+              {step === 'result' ? '✓' : '2'}
             </div>
             <span
               className={`text-xs font-semibold ${
-                step === 'questionnaire' ? 'text-slate-800' : 'text-slate-400'
+                step === 'biodata' ? 'text-[#657269]' : 'text-[#26352B]'
               }`}
             >
-              Kuesioner (21)
+              Kuesioner
+            </span>
+          </div>
+
+          <div className="h-1 w-8 rounded-full bg-[#26352B]/15">
+            <div
+              className={`h-full rounded-full bg-[#26352B] transition-all duration-300 ${
+                step === 'result' ? 'w-full' : 'w-0'
+              }`}
+            />
+          </div>
+
+          {/* Step 3: Hasil */}
+          <div className="flex items-center gap-1.5">
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all ${
+                step === 'result'
+                  ? 'bg-[#26352B] text-[#FFFFFF] shadow-[0_6px_14px_-3px_rgba(2,44,34,0.4)]'
+                  : 'bg-[#FFFFFF] text-[#657269] ring-1 ring-[#26352B]/15'
+              }`}
+            >
+              3
+            </div>
+            <span
+              className={`text-xs font-semibold ${
+                step === 'result' ? 'text-[#26352B]' : 'text-[#657269]'
+              }`}
+            >
+              Hasil
             </span>
           </div>
         </div>
 
-        {/* Konten Utama Berdasarkan Step */}
-        {step === 'biodata' ? (
+        {/* Konten Utama Berdasarkan Tahap */}
+        {step === 'biodata' && (
           <BiodataForm initialData={biodata} onNext={handleBiodataSubmit} />
-        ) : (
-          <div className="mx-auto max-w-md rounded-3xl border border-white/80 bg-white/90 p-7 text-center shadow-[0_20px_50px_-15px_rgba(13,148,136,0.22),0_0_0_1px_rgba(226,232,240,0.8)] backdrop-blur-xl transition-all duration-300">
-            {/* Badge 3D Clay Centang */}
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-2xl text-white shadow-[0_10px_20px_-5px_rgba(16,185,129,0.5),inset_0_2px_4px_rgba(255,255,255,0.6)]">
-              ✓
+        )}
+
+        {step === 'questionnaire' && (
+          <QuestionnaireStepper
+            gejalaList={gejalaList}
+            answers={jawaban}
+            onAnswerChange={handleAnswerChange}
+            onBackToBiodata={() => setStep('biodata')}
+            onFinish={() => setStep('result')}
+          />
+        )}
+
+        {step === 'result' && (
+          <div className="mx-auto max-w-lg rounded-3xl border border-[#26352B]/10 bg-[#FFFFFF] p-7 text-center shadow-[0_20px_50px_-15px_rgba(2,44,34,0.18)]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#26352B] text-[#FFFFFF] shadow-[0_10px_20px_-5px_rgba(2,44,34,0.4)]">
+              <svg
+                className="h-8 w-8"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.5}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4.5 12.75l6 6 9-13.5"
+                />
+              </svg>
             </div>
 
-            <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-              Langkah 2 dari 2
-            </span>
-            <h2 className="mt-2 text-xl font-bold text-slate-800">
-              Biodata Tersimpan!
+            <h2 className="text-xl font-bold text-[#26352B]">
+              21 Jawaban Berhasil Dikumpulkan
             </h2>
 
-            {/* Ringkasan Biodata */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-600">
-              <span className="rounded-lg bg-slate-100 px-3 py-1.5">
-                👤 {biodata.namaInisial}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#26352B]">
+              <span className="rounded-lg bg-[#E5F3E8] px-3 py-1.5">
+                Inisial: {biodata.namaInisial}
               </span>
-              <span className="rounded-lg bg-slate-100 px-3 py-1.5">
-                🎂 {biodata.usia} tahun
+              <span className="rounded-lg bg-[#E5F3E8] px-3 py-1.5">
+                Usia: {biodata.usia} th
               </span>
-              <span className="rounded-lg bg-slate-100 px-3 py-1.5">
-                {biodata.jenisKelamin === 'Laki-laki' ? '👨' : '👩'}{' '}
+              <span className="rounded-lg bg-[#E5F3E8] px-3 py-1.5">
                 {biodata.jenisKelamin}
               </span>
             </div>
 
-            <p className="mt-4 text-sm text-slate-500">
-              Komponen <strong>QuestionnaireStepper</strong> untuk 21 pertanyaan
-              gejala akan langsung dipasang di area ini pada Hari ke-3.
+            <p className="mt-4 text-sm text-[#526458]">
+              Paket data jawaban di bawah ini sudah siap dikirim ke mesin{' '}
+              <code className="rounded bg-[#E5F3E8] px-1.5 py-0.5 text-xs font-semibold text-[#26352B]">
+                certaintyFactor.ts
+              </code>{' '}
+              pada Hari ke-4.
             </p>
 
-            {/* Tombol Kembali 3D Tactile */}
-            <button
-              type="button"
-              onClick={() => setStep('biodata')}
-              className="mt-6 w-full cursor-pointer rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-[0_5px_0_0_#e2e8f0] transition-all duration-150 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-[0_6px_0_0_#cbd5e1] active:translate-y-1 active:shadow-[0_1px_0_0_#cbd5e1]"
-            >
-              ← Ubah Biodata
-            </button>
+            {/* Preview Paket Data Jawaban */}
+            <div className="mt-4 max-h-44 overflow-y-auto rounded-2xl border border-[#26352B]/15 bg-[#E5F3E8]/50 p-3.5 text-left font-mono text-xs text-[#26352B]">
+              {JSON.stringify(jawaban, null, 2)}
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep('questionnaire')}
+                className="flex-1 cursor-pointer rounded-2xl border-2 border-[#26352B]/20 bg-[#FFFFFF] px-4 py-3 text-sm font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.15)] transition hover:-translate-y-0.5 hover:border-[#26352B]/40 active:translate-y-1"
+              >
+                ← Cek Jawaban
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="flex-1 cursor-pointer rounded-2xl bg-[#26352B] px-4 py-3 text-sm font-bold text-[#FFFFFF] shadow-[0_5px_0_0_#17251D] transition hover:-translate-y-0.5 hover:bg-[#064E3B] active:translate-y-1"
+              >
+                Ulangi Tes
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -16,14 +16,13 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
   const namaValid = formData.namaInisial.trim().length > 0;
-  const usiaValid = typeof formData.usia === 'number' && formData.usia >= 17;
+  const usiaValid = typeof formData.usia === 'number' && formData.usia >= 15;
   const genderValid = formData.jenisKelamin !== '';
   const isFormValid = namaValid && usiaValid && genderValid;
 
   const filledCount = [namaValid, usiaValid, genderValid].filter(Boolean).length;
   const progressPercent = Math.round((filledCount / 3) * 100);
 
-  // Efek 3D tilt halus mengikuti gerakan kursor
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -31,7 +30,7 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -4; // maks 4 derajat agar nyaman diketik
+    const rotateX = ((y - centerY) / centerY) * -4;
     const rotateY = ((x - centerX) / centerX) * 4;
 
     setTilt({ rotateX, rotateY });
@@ -52,18 +51,18 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-md py-6 [perspective:1200px]">
+    <div className="relative mx-auto w-full max-w-md py-2 [perspective:1200px]">
       {/* Elemen Dekorasi 3D Mengambang di Belakang Kartu */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-4 -left-6 h-28 w-28 rounded-full bg-gradient-to-br from-teal-300/60 to-cyan-500/40 blur-2xl transition-transform duration-500"
+        className="pointer-events-none absolute -top-4 -left-6 h-28 w-28 rounded-full bg-[#26352B]/10 blur-2xl transition-transform duration-500"
         style={{
           transform: `translate3d(${tilt.rotateY * -2}px, ${tilt.rotateX * 2}px, 0)`,
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-6 -bottom-4 h-32 w-32 rounded-full bg-gradient-to-tr from-emerald-300/50 to-sky-400/40 blur-2xl transition-transform duration-500"
+        className="pointer-events-none absolute -right-6 -bottom-4 h-32 w-32 rounded-full bg-[#064E3B]/10 blur-2xl transition-transform duration-500"
         style={{
           transform: `translate3d(${tilt.rotateY * 2}px, ${tilt.rotateX * -2}px, 0)`,
         }}
@@ -77,13 +76,13 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
           transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
           transformStyle: 'preserve-3d',
         }}
-        className="relative rounded-3xl border border-white/80 bg-white/90 p-7 shadow-[0_20px_50px_-15px_rgba(13,148,136,0.22),0_0_0_1px_rgba(226,232,240,0.8)] backdrop-blur-xl transition-transform duration-200 ease-out"
+        className="relative rounded-3xl border border-[#26352B]/10 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-15px_rgba(2,44,34,0.16),0_0_0_1px_rgba(38,53,43,0.06)] transition-transform duration-200 ease-out sm:p-7"
       >
         {/* Header + Ikon 3D Clay */}
-        <div className="mb-6 flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 via-teal-500 to-emerald-600 text-white shadow-[0_10px_20px_-5px_rgba(13,148,136,0.5),inset_0_2px_4px_rgba(255,255,255,0.6)] transition-transform duration-300 hover:scale-105 hover:-rotate-3">
+        <div className="mb-5 flex items-center gap-4">
+          <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#26352B] text-[#FFFFFF] shadow-[0_10px_20px_-5px_rgba(2,44,34,0.45),inset_0_2px_4px_rgba(255,255,255,0.2)] transition-transform duration-300 hover:scale-105 hover:-rotate-3">
             <svg
-              className="h-7 w-7 drop-shadow-sm"
+              className="h-6 w-6"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -98,40 +97,40 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
           </div>
 
           <div>
-            <span className="inline-block rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-200/70">
+            <span className="inline-block rounded-full bg-[#E5F3E8] px-2.5 py-0.5 text-xs font-semibold text-[#26352B]">
               Langkah 1 dari 2
             </span>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-800">
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#26352B]">
               Data Diri Singkat
             </h2>
           </div>
         </div>
 
         {/* Live Progress Bar Kelengkapan Form */}
-        <div className="mb-6">
-          <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="mb-5">
+          <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#526458]">
             <span>Kelengkapan Biodata</span>
-            <span className={isFormValid ? 'font-bold text-teal-600' : ''}>
+            <span className={isFormValid ? 'font-bold text-[#26352B]' : ''}>
               {filledCount}/3 terisi
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 shadow-inner">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5F3E8] shadow-inner">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-500 transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-[#26352B] transition-all duration-500 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Input Nama Inisial */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-[#26352B]">
                 Nama Inisial
               </label>
               {namaValid && (
-                <span className="text-xs font-semibold text-emerald-600 transition-opacity duration-300">
+                <span className="text-xs font-semibold text-[#064E3B] transition-opacity duration-300">
                   ✓ Valid
                 </span>
               )}
@@ -143,18 +142,21 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
               onChange={(e) =>
                 setFormData({ ...formData, namaInisial: e.target.value })
               }
-              className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm text-slate-800 shadow-[inset_0_2px_4px_rgba(15,23,42,0.04)] transition-all duration-200 focus:-translate-y-0.5 focus:border-teal-500 focus:bg-white focus:shadow-[0_8px_20px_-8px_rgba(20,184,166,0.35)] focus:outline-none"
+              className="w-full rounded-xl border-2 border-[#26352B]/15 bg-[#E5F3E8]/35 px-4 py-2.5 text-sm text-[#26352B] placeholder:text-[#657269]/60 shadow-[inset_0_2px_4px_rgba(2,44,34,0.03)] transition-all duration-200 focus:-translate-y-0.5 focus:border-[#26352B] focus:bg-[#FFFFFF] focus:shadow-[0_8px_20px_-8px_rgba(2,44,34,0.2)] focus:outline-none"
             />
           </div>
 
           {/* Input Usia */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-sm font-semibold text-slate-700">
-                Usia <span className="font-normal text-slate-400">(min. 17 tahun)</span>
+              <label className="text-sm font-semibold text-[#26352B]">
+                Usia{' '}
+                <span className="font-normal text-[#657269]">
+                  (min. 15 tahun)
+                </span>
               </label>
               {usiaValid && (
-                <span className="text-xs font-semibold text-emerald-600 transition-opacity duration-300">
+                <span className="text-xs font-semibold text-[#064E3B] transition-opacity duration-300">
                   ✓ Valid
                 </span>
               )}
@@ -171,22 +173,22 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
                   usia: val === '' ? '' : Number(val),
                 });
               }}
-              className={`w-full rounded-xl border-2 bg-slate-50/70 px-4 py-2.5 text-sm text-slate-800 shadow-[inset_0_2px_4px_rgba(15,23,42,0.04)] transition-all duration-200 focus:-translate-y-0.5 focus:bg-white focus:outline-none ${
+              className={`w-full rounded-xl border-2 bg-[#E5F3E8]/35 px-4 py-2.5 text-sm text-[#26352B] placeholder:text-[#657269]/60 shadow-[inset_0_2px_4px_rgba(2,44,34,0.03)] transition-all duration-200 focus:-translate-y-0.5 focus:bg-[#FFFFFF] focus:outline-none ${
                 formData.usia !== '' && !usiaValid
-                  ? 'border-rose-400 focus:border-rose-500 focus:shadow-[0_8px_20px_-8px_rgba(244,63,94,0.3)]'
-                  : 'border-slate-200 focus:border-teal-500 focus:shadow-[0_8px_20px_-8px_rgba(20,184,166,0.35)]'
+                  ? 'border-rose-500 focus:border-rose-600'
+                  : 'border-[#26352B]/15 focus:border-[#26352B] focus:shadow-[0_8px_20px_-8px_rgba(2,44,34,0.2)]'
               }`}
             />
             {formData.usia !== '' && !usiaValid && (
               <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600">
-                <span>⚠</span> Usia minimal untuk mengikuti tes adalah 17 tahun.
+                <span>⚠</span> Usia minimal untuk mengikuti tes adalah 15 tahun.
               </p>
             )}
           </div>
 
           {/* Pilihan Jenis Kelamin (3D Tactile Cards) */}
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="mb-2 block text-sm font-semibold text-[#26352B]">
               Jenis Kelamin
             </label>
             <div className="grid grid-cols-2 gap-3.5">
@@ -204,10 +206,10 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
                     onClick={() =>
                       setFormData({ ...formData, jenisKelamin: item.value })
                     }
-                    className={`group flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-sm font-semibold transition-all duration-150 ${
+                    className={`group flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-semibold transition-all duration-150 ${
                       isSelected
-                        ? 'translate-y-0.5 border-teal-500 bg-gradient-to-b from-teal-50 to-teal-100/70 text-teal-800 shadow-[0_2px_0_0_#0d9488]'
-                        : 'border-slate-200 bg-white text-slate-600 shadow-[0_5px_0_0_#e2e8f0] hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-[0_6px_0_0_#cbd5e1] active:translate-y-1 active:shadow-[0_1px_0_0_#cbd5e1]'
+                        ? 'translate-y-0.5 border-[#26352B] bg-[#E5F3E8] text-[#26352B] shadow-[0_2px_0_0_#26352B]'
+                        : 'border-[#26352B]/15 bg-[#FFFFFF] text-[#526458] shadow-[0_5px_0_0_rgba(38,53,43,0.15)] hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:text-[#26352B] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-1 active:shadow-[0_1px_0_0_rgba(38,53,43,0.15)]'
                     }`}
                   >
                     <span className="text-lg transition-transform duration-200 group-hover:scale-125">
@@ -227,8 +229,8 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
               disabled={!isFormValid}
               className={`w-full rounded-2xl px-5 py-3.5 text-sm font-bold tracking-wide transition-all duration-150 ${
                 isFormValid
-                  ? 'cursor-pointer bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-[0_6px_0_0_#0f766e,0_12px_24px_-6px_rgba(13,148,136,0.45)] hover:-translate-y-0.5 hover:brightness-105 active:translate-y-1 active:shadow-[0_2px_0_0_#0f766e]'
-                  : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-[0_4px_0_0_#cbd5e1]'
+                  ? 'cursor-pointer bg-[#26352B] text-[#FFFFFF] shadow-[0_6px_0_0_#17251D,0_12px_24px_-6px_rgba(2,44,34,0.35)] hover:-translate-y-0.5 hover:bg-[#064E3B] active:translate-y-1 active:shadow-[0_2px_0_0_#17251D]'
+                  : 'cursor-not-allowed bg-[#E5F3E8] text-[#657269]/60 shadow-[0_4px_0_0_rgba(38,53,43,0.12)]'
               }`}
             >
               {isFormValid ? 'Mulai Pertanyaan →' : 'Lengkapi Biodata Dahulu'}
