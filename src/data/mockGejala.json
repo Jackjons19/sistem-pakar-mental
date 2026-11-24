@@ -1,128 +1,128 @@
 [
   {
     "id": "G01",
-    "nama_gejala": "Sulit bersantai",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa sulit untuk bersantai?"
+    "nama_gejala": "Sering Marah",
+    "kategori_terkait": "Depresi, Stres",
+    "pertanyaan_kuesioner": "Apakah akhir-akhir ini kamu gampang marah atau emosi meledak-ledak karena hal sepele?"
   },
   {
     "id": "G02",
-    "nama_gejala": "Tidak dapat merasakan perasaan positif",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa tidak dapat merasakan perasaan positif sama sekali?"
+    "nama_gejala": "Mulut Kering",
+    "kategori_terkait": "Anxiety",
+    "pertanyaan_kuesioner": "Apakah mulut atau tenggorokanmu sering terasa kering saat kamu sedang tegang?"
   },
   {
     "id": "G03",
-    "nama_gejala": "Kesulitan bernapas tanpa aktivitas fisik",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda mengalami kesulitan bernapas (misalnya napas terlalu cepat atau sesak) padahal tidak sedang beraktivitas fisik?"
+    "nama_gejala": "Hilang Rasa Senang",
+    "kategori_terkait": "Depresi, Anxiety, Stres",
+    "pertanyaan_kuesioner": "Apakah kamu merasa susah untuk merasa gembira, santai, atau puas terhadap hal-hal kecil?"
   },
   {
     "id": "G04",
-    "nama_gejala": "Sulit berinisiatif melakukan sesuatu",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa sulit untuk berinisiatif melakukan sesuatu?"
+    "nama_gejala": "Susah Bernapas",
+    "kategori_terkait": "Anxiety, Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah napasmu terasa sesak, cepat, atau pendek saat kamu merasa cemas?"
   },
   {
     "id": "G05",
-    "nama_gejala": "Cenderung bereaksi berlebihan",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda cenderung bereaksi berlebihan terhadap suatu situasi?"
+    "nama_gejala": "Badan Lemas / Tak Bertenaga",
+    "kategori_terkait": "Depresi, Stres, Anxiety",
+    "pertanyaan_kuesioner": "Apakah tubuhmu terasa lemas banget dan tidak punya tenaga untuk memulai tugas kuliah?"
   },
   {
     "id": "G06",
-    "nama_gejala": "Gemetar pada bagian tubuh tertentu",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasakan gemetar (misalnya pada tangan) tanpa sebab yang jelas?"
+    "nama_gejala": "Panik / Reaksi Berlebihan",
+    "kategori_terkait": "Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah kamu gampang panik atau bereaksi berlebihan saat menghadapi kendala kecil?"
   },
   {
     "id": "G07",
-    "nama_gejala": "Menggunakan banyak energi saraf",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa menggunakan banyak energi saraf atau merasa sangat tegang?"
+    "nama_gejala": "Tangan / Tubuh Gemetar",
+    "kategori_terkait": "Anxiety, Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah tangan atau bagian tubuhmu terasa gemetar saat kamu berada di situasi menekan?"
   },
   {
     "id": "G08",
-    "nama_gejala": "Khawatir pada situasi yang memicu kepanikan",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa khawatir pada situasi yang bisa membuat Anda terlihat bodoh atau panik?"
+    "nama_gejala": "Energi Cepat Terkuras",
+    "kategori_terkait": "Anxiety, Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah energimu langsung habis dan drop setiap kali pikiran cemasmu muncul?"
   },
   {
     "id": "G09",
-    "nama_gejala": "Tidak ada hal yang dinantikan",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa tidak ada hal yang membuat Anda bersemangat atau menantikannya?"
+    "nama_gejala": "Takut Panik di Depan Umum",
+    "kategori_terkait": "Anxiety, Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah kamu sangat takut merasa panik atau malu saat tampil/bicara di depan kelas?"
   },
   {
     "id": "G10",
-    "nama_gejala": "Merasa sedih dan tertekan",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa sedih dan tertekan?"
+    "nama_gejala": "Merasa Masa Depan Suram",
+    "kategori_terkait": "Depresi, Stres",
+    "pertanyaan_kuesioner": "Apakah kamu merasa masa depanmu gelap dan tidak ada hal baik yang bisa diharapkan?"
   },
   {
     "id": "G11",
-    "nama_gejala": "Mudah gelisah atau terganggu",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa mudah gelisah atau terganggu?"
+    "nama_gejala": "Merasa Gelisah & Resah",
+    "kategori_terkait": "Anxiety, Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah kamu sering merasa gelisah, resah, dan tidak bisa diam dengan tenang?"
   },
   {
     "id": "G12",
-    "nama_gejala": "Sulit menenangkan diri",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa sulit untuk menenangkan diri setelah merasa kesal atau tertekan?"
+    "nama_gejala": "Sangat Sulit Bersantai",
+    "kategori_terkait": "Stres, Anxiety, Depresi",
+    "pertanyaan_kuesioner": "Apakah pikiranmu terus tegang dan rasanya sangat sulit untuk beristirahat atau santai?"
   },
   {
     "id": "G13",
-    "nama_gejala": "Jantung berdebar tanpa aktivitas fisik",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda menyadari detak jantung terasa lebih cepat atau berdebar padahal tidak sedang beraktivitas fisik?"
+    "nama_gejala": "Sedih, Murung, & Tertekan",
+    "kategori_terkait": "Depresi, Stres",
+    "pertanyaan_kuesioner": "Apakah kamu merasa sedih, murung, dan tertekan secara berkepanjangan?"
   },
   {
     "id": "G14",
-    "nama_gejala": "Merasa tidak antusias terhadap apa pun",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa tidak antusias terhadap aktivitas apa pun?"
+    "nama_gejala": "Tidak Sabaran",
+    "kategori_terkait": "Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah kamu mudah jengkel atau tidak sabaran saat menghadapi revisi tugas atau antrean?"
   },
   {
     "id": "G15",
-    "nama_gejala": "Merasa kurang berharga sebagai pribadi",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa kurang berharga sebagai seorang individu?"
+    "nama_gejala": "Hampir Panik Luar Biasa",
+    "kategori_terkait": "Anxiety, Depresi, Stres",
+    "pertanyaan_kuesioner": "Apakah kamu pernah merasa hampir diserang kepanikan hebat tanpa sebab yang jelas?"
   },
   {
     "id": "G16",
-    "nama_gejala": "Mudah tersinggung atau marah",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa agak mudah tersinggung atau marah?"
+    "nama_gejala": "Hilang Antusias / Hobi",
+    "kategori_terkait": "Depresi, Anxiety, Stres",
+    "pertanyaan_kuesioner": "Apakah kamu sama sekali tidak bersemangat menjalani kuliah atau hobi yang biasanya kamu sukai?"
   },
   {
     "id": "G17",
-    "nama_gejala": "Takut tanpa alasan yang jelas",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa takut tanpa alasan yang jelas?"
+    "nama_gejala": "Merasa Diri Tidak Berharga",
+    "kategori_terkait": "Depresi, Stres, Anxiety",
+    "pertanyaan_kuesioner": "Apakah kamu merasa dirimu tidak berguna, gagal, atau hanya menjadi beban orang lain?"
   },
   {
     "id": "G18",
-    "nama_gejala": "Merasa hidup tidak bermakna",
-    "kategori_terkait": "Depresi",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa bahwa hidup ini tidak bermakna atau tidak ada harapan?"
+    "nama_gejala": "Mudah Tersinggung / Baper",
+    "kategori_terkait": "Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah kamu merasa sangat sensitif dan mudah tersinggung dengan perkataan teman?"
   },
   {
     "id": "G19",
-    "nama_gejala": "Mudah panik dan cemas berlebihan",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa mudah panik atau cemas secara berlebihan?"
+    "nama_gejala": "Jantung Berdebar Kencang",
+    "kategori_terkait": "Anxiety, Stres",
+    "pertanyaan_kuesioner": "Apakah denyut jantungmu berdebar kencang padahal sedang tidak beraktivitas fisik?"
   },
   {
     "id": "G20",
-    "nama_gejala": "Sulit tenang saat menghadapi hal tidak terduga",
-    "kategori_terkait": "Stres",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda merasa sulit untuk tetap tenang saat menghadapi sesuatu yang tidak terduga?"
+    "nama_gejala": "Takut Tanpa Alasan Nyata",
+    "kategori_terkait": "Anxiety, Stres, Depresi",
+    "pertanyaan_kuesioner": "Apakah kamu sering tiba-tiba merasa takut tanpa tahu apa yang sebenarnya kamu takuti?"
   },
   {
     "id": "G21",
-    "nama_gejala": "Berkeringat dingin tanpa aktivitas fisik",
-    "kategori_terkait": "Anxiety",
-    "pertanyaan_kuesioner": "Dalam seminggu terakhir, seberapa sering Anda mengalami keringat dingin atau berkeringat berlebih padahal tidak sedang beraktivitas fisik?"
+    "nama_gejala": "Merasa Hidup Tidak Berarti",
+    "kategori_terkait": "Depresi, Stres",
+    "pertanyaan_kuesioner": "Apakah pernah terlintas di pikiranmu bahwa hidup ini sia-sia atau tidak ada gunanya lagi?"
   }
 ]
