@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Informasi kaki halaman & disclaimer singkat
 import { Brain } from "lucide-react";
 
 export default function Footer() {

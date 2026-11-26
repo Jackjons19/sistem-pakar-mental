@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Grid 3 kartu gangguan (Depresi, Anxiety, Stres)
 import { useState } from "react";
 import DiseaseCard from "./DiseaseCard";
 import ModalDetail from "./ModalDetail";

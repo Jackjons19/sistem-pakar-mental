@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Komponen kartu per gangguan
 import { ArrowRight } from "lucide-react";
 import type { Condition } from "../../data/diseaseContent";
 

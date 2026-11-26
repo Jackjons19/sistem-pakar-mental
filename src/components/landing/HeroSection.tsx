@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Bagian pembuka & tombol CTA "Mulai Diagnosa"
 import { Link } from "react-router-dom";
 import { Activity, Brain, Heart } from "lucide-react";
 import { conditions } from "../../data/diseaseContent";

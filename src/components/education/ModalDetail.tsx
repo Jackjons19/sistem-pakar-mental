@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Pop-up detail definisi & gejala umum
 import { useEffect } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import type { Condition } from "../../data/diseaseContent";

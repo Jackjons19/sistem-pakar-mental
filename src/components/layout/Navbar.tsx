@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Navigasi atas & menu responsif HP
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Brain } from "lucide-react";

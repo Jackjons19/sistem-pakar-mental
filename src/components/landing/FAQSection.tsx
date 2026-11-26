@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Cara kerja sistem + accordion tanya jawab umum
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import IntroSection from "./IntroSection";

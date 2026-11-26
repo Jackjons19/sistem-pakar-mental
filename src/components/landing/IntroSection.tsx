@@ -1,4 +1,3 @@
-// [HAK MILIK Hifdzi] Penjelasan cara kerja sistem pakar (ditampilkan di dalam bagian FAQ)
 import { Calculator, ClipboardList, FileText, ListChecks } from "lucide-react";
 
 const steps = [
