@@ -1,0 +1,104 @@
+html {
+  scroll-behavior: smooth;
+}
+/* Desktop: scroll menempel per bagian */
+@media (min-width: 768px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  section[id] {
+    scroll-snap-align: start;
+  }
+}
+
+.nav-link {
+  transition: color 0.2s ease;
+}
+.nav-link:hover {
+  color: #a7e4b8;
+}
+
+/* Kartu hero: dikocok seperti kartu remi saat halaman dibuka */
+.playing-card {
+  transform: rotate(var(--card-rotate));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* "backwards" supaya efek hover tetap bisa bekerja setelah animasi selesai */
+  animation: card-shuffle 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.playing-card:hover {
+  transform: translateY(-14px) rotate(0deg);
+}
+
+@keyframes card-shuffle {
+  0% {
+    opacity: 0;
+    transform: translate(120px, -140px) rotate(40deg) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-30px, 20px) rotate(-20deg) scale(1.08);
+  }
+  55% {
+    transform: translate(25px, -10px) rotate(14deg) scale(0.97);
+  }
+  75% {
+    transform: translate(-10px, 6px) rotate(-6deg) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--card-rotate));
+  }
+}
+
+.hero-enter {
+  animation: fade-up 0.8s ease backwards;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* Kartu edukasi: melebar ke kanan, kartu lain mengecil */
+.education-card {
+  cursor: pointer;
+  transition: flex 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+}
+.education-card:hover,
+.education-card:focus-within {
+  box-shadow: 0 20px 45px rgba(38, 53, 43, 0.18);
+}
+
+.card-photo {
+  animation: photo-reveal 0.5s ease backwards;
+}
+@keyframes photo-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+}
+
+.modal-enter {
+  animation: modal-enter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== Aturan cetak (@media print) =====
+   Ditambahkan oleh Saban untuk PrintableDiagnosisReport. */
