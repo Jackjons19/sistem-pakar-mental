@@ -167,7 +167,7 @@ export default function ConsultationPage() {
   };
 
   return (
-    <section className="relative min-h-[calc(100dvh-5rem)] overflow-hidden bg-[#E5F3E8] px-4 pt-24 pb-8 sm:pt-24 sm:pb-10 print:min-h-0 print:overflow-visible print:bg-white print:p-0">
+    <main className="relative min-h-[calc(100dvh-5rem)] overflow-hidden bg-[#E5F3E8] px-4 pt-6 pb-8 sm:pt-8 sm:pb-10 print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* Animasi Melayang 3D Lambat (Non-Distracting) */}
       <style>{`
         @keyframes floatMed3D {
@@ -534,6 +534,6 @@ export default function ConsultationPage() {
           />
         )}
       </div>
-    </section>
+    </main>
   );
 }
