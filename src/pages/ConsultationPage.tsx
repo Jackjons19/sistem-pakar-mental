@@ -1,5 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import mockGejala from '../data/mockGejala.json';
+import {
+  prosesDiagnosisCF,
+  type GejalaInput,
+  type HasilProses,
+} from '../lib/certaintyFactor';
+import type { RiwayatKonsultasiInsert } from '../types/database';
 import {
   BiodataForm,
   type BiodataUser,
@@ -8,6 +14,43 @@ import {
   QuestionnaireStepper,
   type GejalaItem,
 } from '../components/consultation/QuestionnaireStepper';
+import { ResultView } from '../components/result/ResultView';
+import { toSkalaUser } from '../components/result/resultTheme';
+
+const hasSupabaseEnv = Boolean(
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+);
+
+async function saveDiagnosisHistory(
+  biodata: BiodataUser,
+  hasil: HasilProses,
+  jawaban: Record<string, number>
+): Promise<void> {
+  if (!hasSupabaseEnv) return;
+  const top = hasil.diagnosa[0];
+  if (!top) return;
+
+  const payload: RiwayatKonsultasiInsert = {
+    nama_pengguna: biodata.namaInisial.trim() || 'Anonim',
+    usia: typeof biodata.usia === 'number' ? biodata.usia : 0,
+    jenis_kelamin: biodata.jenisKelamin || '-',
+    penyakit_tertinggi: hasil.isSehat ? 'Sehat / Normal' : top.namaPenyakit,
+    nilai_cf_tertinggi: top.cfAkhir,
+    persentase_cf: top.persentase,
+    detail_perhitungan: {
+      isSehat: hasil.isSehat,
+      diagnosa: hasil.diagnosa,
+      jawaban,
+    },
+  };
+
+  try {
+    const { simpanRiwayat } = await import('../lib/supabaseClient');
+    await simpanRiwayat(payload);
+  } catch {
+    // Silent fallback agar UI tidak crash ketika offline atau Supabase belum aktif
+  }
+}
 
 export default function ConsultationPage() {
   const [step, setStep] = useState<'biodata' | 'questionnaire' | 'result'>(
@@ -19,8 +62,45 @@ export default function ConsultationPage() {
     jenisKelamin: '',
   });
   const [jawaban, setJawaban] = useState<Record<string, number>>({});
+  const [gejalaList, setGejalaList] = useState<GejalaItem[]>(
+    mockGejala as GejalaItem[]
+  );
+  const [hasilDiagnosis, setHasilDiagnosis] = useState<HasilProses | null>(
+    null
+  );
+  const [tanggalKonsultasi, setTanggalKonsultasi] = useState<Date>(
+    () => new Date()
+  );
 
-  const gejalaList = mockGejala as GejalaItem[];
+  // Ambil daftar gejala dari Supabase jika env aktif, dengan fallback otomatis ke mockGejala.json
+  useEffect(() => {
+    if (!hasSupabaseEnv) return;
+    let cancelled = false;
+
+    const loadGejala = async () => {
+      try {
+        const { ambilGejala } = await import('../lib/supabaseClient');
+        const rows = await ambilGejala();
+        if (cancelled || rows.length === 0) return;
+
+        setGejalaList(
+          rows.map((g) => ({
+            id: g.id,
+            nama_gejala: g.nama_gejala,
+            kategori_terkait: g.kategori_terkait ?? '',
+            pertanyaan_kuesioner: g.pertanyaan_kuesioner ?? g.nama_gejala,
+          }))
+        );
+      } catch {
+        // Tetap gunakan mockGejala.json secara otomatis
+      }
+    };
+
+    void loadGejala();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleBiodataSubmit = (data: BiodataUser) => {
     setBiodata(data);
@@ -34,13 +114,43 @@ export default function ConsultationPage() {
     }));
   };
 
+  const handleFinishQuestionnaire = () => {
+    const seenIds = new Set<string>();
+    const inputGejala: GejalaInput[] = [];
+
+    for (const item of gejalaList) {
+      seenIds.add(item.id);
+      inputGejala.push({
+        gejalaId: item.id,
+        skalaUser: toSkalaUser(jawaban[item.id] ?? 0),
+      });
+    }
+
+    for (const [gejalaId, value] of Object.entries(jawaban)) {
+      if (seenIds.has(gejalaId)) continue;
+      inputGejala.push({
+        gejalaId,
+        skalaUser: toSkalaUser(value),
+      });
+    }
+
+    const hasil = prosesDiagnosisCF(inputGejala);
+    setHasilDiagnosis(hasil);
+    setTanggalKonsultasi(new Date());
+    setStep('result');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    void saveDiagnosisHistory(biodata, hasil, jawaban);
+  };
+
   const handleReset = () => {
     setJawaban({});
+    setHasilDiagnosis(null);
     setStep('biodata');
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#E5F3E8] px-4 pt-14 pb-6 sm:py-7">
+    <main className="relative min-h-screen overflow-hidden bg-[#E5F3E8] px-4 pt-14 pb-6 sm:py-7 print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* Animasi Melayang 3D Lambat (Non-Distracting) */}
       <style>{`
         @keyframes floatMed3D {
@@ -57,7 +167,7 @@ export default function ConsultationPage() {
       <a
         href="/"
         aria-label="Kembali ke Beranda"
-        className="group absolute top-4 left-4 z-20 inline-flex items-center gap-2 rounded-2xl border-2 border-[#26352B]/15 bg-[#FFFFFF]/95 px-3.5 py-2 text-xs font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.16)] backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:bg-[#FFFFFF] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(38,53,43,0.16)] sm:top-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-sm"
+        className="group absolute top-4 left-4 z-20 inline-flex items-center gap-2 rounded-2xl border-2 border-[#26352B]/15 bg-[#FFFFFF]/95 px-3.5 py-2 text-xs font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.16)] backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:bg-[#FFFFFF] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(38,53,43,0.16)] sm:top-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-sm print:hidden"
       >
         {/* Ikon Panah Kiri + Rumah */}
         <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#E5F3E8] text-[#26352B] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:bg-[#26352B] group-hover:text-[#FFFFFF]">
@@ -81,7 +191,7 @@ export default function ConsultationPage() {
       {/* LAYER BACKGROUND ELEMEN 3D MEDIS */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none print:hidden"
       >
         {/* Pola Dot-Grid Halus */}
         <div className="absolute inset-0 bg-[radial-gradient(#26352B_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.055] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_40%,transparent_100%)]" />
@@ -282,9 +392,13 @@ export default function ConsultationPage() {
       </div>
 
       {/* KONTEN UTAMA */}
-      <div className="relative z-10 mx-auto max-w-2xl">
+      <div
+        className={`relative z-10 mx-auto ${
+          step === 'result' ? 'max-w-3xl print:max-w-none' : 'max-w-2xl'
+        }`}
+      >
         {/* Header Halaman */}
-        <div className="mb-4 text-center">
+        <div className="mb-4 text-center print:hidden">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#26352B]/15 bg-[#FFFFFF]/90 px-4 py-1 text-xs font-semibold text-[#26352B] shadow-sm backdrop-blur-sm">
             <span className="h-2 w-2 animate-pulse rounded-full bg-[#26352B]" />
             Sistem Pakar Kesehatan Mental
@@ -299,7 +413,7 @@ export default function ConsultationPage() {
         </div>
 
         {/* Indikator Stepper Atas (3 Tahap) */}
-        <div className="mx-auto mb-5 flex max-w-md items-center justify-center gap-2 sm:gap-3">
+        <div className="mx-auto mb-5 flex max-w-md items-center justify-center gap-2 sm:gap-3 print:hidden">
           {/* Step 1: Biodata */}
           <div className="flex items-center gap-1.5">
             <div
@@ -386,74 +500,20 @@ export default function ConsultationPage() {
             answers={jawaban}
             onAnswerChange={handleAnswerChange}
             onBackToBiodata={() => setStep('biodata')}
-            onFinish={() => setStep('result')}
+            onFinish={handleFinishQuestionnaire}
           />
         )}
 
-        {step === 'result' && (
-          <div className="mx-auto max-w-lg rounded-3xl border border-[#26352B]/10 bg-[#FFFFFF] p-7 text-center shadow-[0_20px_50px_-15px_rgba(2,44,34,0.18)]">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#26352B] text-[#FFFFFF] shadow-[0_10px_20px_-5px_rgba(2,44,34,0.4)]">
-              <svg
-                className="h-8 w-8"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.5 12.75l6 6 9-13.5"
-                />
-              </svg>
-            </div>
-
-            <h2 className="text-xl font-bold text-[#26352B]">
-              21 Jawaban Berhasil Dikumpulkan
-            </h2>
-
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#26352B]">
-              <span className="rounded-lg bg-[#E5F3E8] px-3 py-1.5">
-                Inisial: {biodata.namaInisial}
-              </span>
-              <span className="rounded-lg bg-[#E5F3E8] px-3 py-1.5">
-                Usia: {biodata.usia} th
-              </span>
-              <span className="rounded-lg bg-[#E5F3E8] px-3 py-1.5">
-                {biodata.jenisKelamin}
-              </span>
-            </div>
-
-            <p className="mt-4 text-sm text-[#526458]">
-              Paket data jawaban di bawah ini sudah siap dikirim ke mesin{' '}
-              <code className="rounded bg-[#E5F3E8] px-1.5 py-0.5 text-xs font-semibold text-[#26352B]">
-                certaintyFactor.ts
-              </code>{' '}
-              pada Hari ke-4.
-            </p>
-
-            {/* Preview Paket Data Jawaban */}
-            <div className="mt-4 max-h-44 overflow-y-auto rounded-2xl border border-[#26352B]/15 bg-[#E5F3E8]/50 p-3.5 text-left font-mono text-xs text-[#26352B]">
-              {JSON.stringify(jawaban, null, 2)}
-            </div>
-
-            <div className="mt-6 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setStep('questionnaire')}
-                className="flex-1 cursor-pointer rounded-2xl border-2 border-[#26352B]/20 bg-[#FFFFFF] px-4 py-3 text-sm font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.15)] transition hover:-translate-y-0.5 hover:border-[#26352B]/40 active:translate-y-1"
-              >
-                ← Cek Jawaban
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="flex-1 cursor-pointer rounded-2xl bg-[#26352B] px-4 py-3 text-sm font-bold text-[#FFFFFF] shadow-[0_5px_0_0_#17251D] transition hover:-translate-y-0.5 hover:bg-[#064E3B] active:translate-y-1"
-              >
-                Ulangi Tes
-              </button>
-            </div>
-          </div>
+        {step === 'result' && hasilDiagnosis && (
+          <ResultView
+            biodata={biodata}
+            hasil={hasilDiagnosis}
+            jawaban={jawaban}
+            gejalaList={gejalaList}
+            tanggalKonsultasi={tanggalKonsultasi}
+            onBackToQuestionnaire={() => setStep('questionnaire')}
+            onReset={handleReset}
+          />
         )}
       </div>
     </main>
