@@ -1,4 +1,4 @@
-// Menggabungkan Hero + Intro + Edukasi + FAQ
+// Menggabungkan Hero + Edukasi + FAQ
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import HeroSection from "../components/landing/HeroSection";
@@ -15,10 +15,10 @@ export default function HomePage() {
   }, [location]);
 
   return (
-    <>
+    <main>
       <HeroSection />
       <DiseaseDirectory />
       <FAQSection />
-    </>
+    </main>
   );
 }
