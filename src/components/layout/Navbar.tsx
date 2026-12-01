@@ -38,16 +38,31 @@ export default function Navbar() {
   const current = isHome ? active : -1;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-8">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]">
-        <Link to="/#beranda" className="flex w-fit items-center gap-2.5 font-bold text-[#26352B]">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#26352B] text-white shadow-md">
-            <Brain size={22} />
-          </span>
-          <span className="hidden text-lg sm:inline">MindCare</span>
-        </Link>
+    <>
+      {/* Logo: absolute, jadi ikut naik dan hilang saat halaman di-scroll.
+          Tingginya sama dengan navbar (h-14) supaya sejajar. */}
+      <div className="pointer-events-none absolute inset-x-0 top-4 z-30 px-4 sm:px-8 print:hidden">
+        <div className="mx-auto flex h-14 max-w-6xl items-center">
+          <Link to="/#beranda" className="pointer-events-auto flex items-center gap-2.5 font-bold text-[#26352B]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#26352B] text-white shadow-md">
+              <Brain size={22} />
+            </span>
+            <span className="hidden text-lg lg:inline">MindCare</span>
+          </Link>
+        </div>
+      </div>
 
-        <nav aria-label="Navigasi utama" className="rounded-full bg-[#26352B] p-1.5 shadow-lg shadow-emerald-950/20">
+      {/* Navbar: fixed (diam saat scroll) hanya di beranda.
+          Di halaman lain ia relative, jadi tidak menimpa bagian atas halaman. */}
+      <header
+        className={`pointer-events-none z-40 flex justify-end px-4 pt-4 sm:justify-center sm:px-8 ${
+          isHome ? "fixed inset-x-0 top-0" : "relative"
+        }`}
+      >
+        <nav
+          aria-label="Navigasi utama"
+          className="pointer-events-auto rounded-full bg-[#26352B] p-1.5 shadow-lg shadow-emerald-950/20"
+        >
           <div className="relative grid grid-cols-3">
             <span
               aria-hidden="true"
@@ -69,9 +84,7 @@ export default function Navbar() {
             ))}
           </div>
         </nav>
-
-        <span className="hidden sm:block" />
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

@@ -1,10 +1,10 @@
+// [HAK MILIK Hifdzi] Cara kerja sistem + accordion tanya jawab umum
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import IntroSection from "./IntroSection";
 
 type Faq = { id: string; category: "Umum" | "Diagnosa" | "Privasi"; question: string; answer: string };
 
-// Data dummy, silakan ganti dengan isi FAQ yang sebenarnya.
 const faqs: Faq[] = [
   { id: "apa-itu-sistem", category: "Umum", question: "Apa itu Sistem Pakar Diagnosa Gangguan Kesehatan Mental?",
     answer: "Sistem ini membantu memberikan gambaran awal indikasi Depresi, Kecemasan (Anxiety), dan Stres berdasarkan gejala yang kamu pilih. Hasilnya bersifat edukatif dan tidak menggantikan penilaian tenaga profesional." },
@@ -19,9 +19,9 @@ const faqs: Faq[] = [
   { id: "hasil-tinggi", category: "Diagnosa", question: "Apa yang harus dilakukan jika hasilnya tinggi?",
     answer: "Tetap tenang. Hasil tinggi bukan vonis. Sebaiknya ceritakan kondisimu kepada orang yang kamu percaya dan buat janji dengan tenaga profesional kesehatan mental untuk pemeriksaan lebih lanjut." },
   { id: "data-disimpan", category: "Privasi", question: "Apakah jawaban saya disimpan?",
-    answer: "Ini hanya jawaban dummy: jawabanmu hanya digunakan untuk menghitung hasil dan tidak dibagikan kepada pihak lain. Ganti teks ini sesuai kebijakan data sistem yang sebenarnya." },
+    answer: "Hasil diagnosa (nama inisial, usia, jenis kelamin, dan hasil perhitungan) disimpan secara anonim sebagai riwayat dan bukti pengujian sistem. Gunakan nama inisial, bukan nama lengkap." },
   { id: "wajib-akun", category: "Privasi", question: "Apakah saya perlu membuat akun untuk menggunakan sistem ini?",
-    answer: "Ini hanya jawaban dummy: kamu tidak perlu membuat akun untuk membaca halaman edukasi. Sesuaikan jawaban ini dengan alur penggunaan sistem yang dibuat tim." },
+    answer: "Tidak perlu. Kamu bisa langsung mengisi biodata dan kuesioner tanpa membuat akun atau login." },
 ];
 
 const categories = ["Semua", "Umum", "Diagnosa", "Privasi"] as const;
@@ -35,75 +35,77 @@ export default function FAQSection() {
   return (
     <section id="faq" className="bg-[#E5F3E8] px-5 pb-16 pt-24 sm:px-10 sm:pb-20 sm:pt-28">
       <div className="mx-auto max-w-6xl">
+        {/* Cara kerja sistem */}
         <IntroSection />
 
+        {/* Tanya jawab */}
         <div className="mx-auto mt-16 max-w-3xl sm:mt-20">
-        <h2 className="text-center text-[1.7rem] font-extrabold sm:text-4xl">Pertanyaan yang Sering Diajukan</h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-7 text-[#526458]">
-          Temukan jawaban seputar cara kerja sistem, proses diagnosa, dan penggunaan data kamu.
-        </p>
+          <h2 className="text-center text-[1.7rem] font-extrabold sm:text-4xl">Pertanyaan yang Sering Diajukan</h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-7 text-[#526458]">
+            Temukan jawaban seputar cara kerja sistem, proses diagnosa, dan penggunaan data kamu.
+          </p>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Kategori FAQ">
-          {categories.map((c) => (
-            <button
-              key={c}
-              role="tab"
-              aria-selected={category === c}
-              onClick={() => {
-                setCategory(c);
-                setOpenId(null);
-              }}
-              className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
-                category === c ? "bg-[#26352B] text-white" : "bg-white text-[#26352B] hover:bg-white/70"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-8 space-y-3">
-          {visible.map((faq) => {
-            const isOpen = openId === faq.id;
-            return (
-              <div
-                key={faq.id}
-                className={`overflow-hidden rounded-2xl bg-white transition-shadow ${
-                  isOpen ? "shadow-lg shadow-emerald-950/10" : "shadow-sm"
+          <div className="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Kategori FAQ">
+            {categories.map((c) => (
+              <button
+                key={c}
+                role="tab"
+                aria-selected={category === c}
+                onClick={() => {
+                  setCategory(c);
+                  setOpenId(null);
+                }}
+                className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
+                  category === c ? "bg-[#26352B] text-white" : "bg-white text-[#26352B] hover:bg-white/70"
                 }`}
               >
-                <h3>
-                  <button
-                    onClick={() => setOpenId(isOpen ? null : faq.id)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-${faq.id}`}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#26352B] sm:px-6 sm:py-5"
-                  >
-                    <span className="text-sm font-bold sm:text-base">{faq.question}</span>
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-                        isOpen ? "rotate-45 bg-[#26352B] text-white" : "bg-[#E5F3E8] text-[#26352B]"
-                      }`}
-                    >
-                      <Plus size={16} />
-                    </span>
-                  </button>
-                </h3>
+                {c}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8 space-y-3">
+            {visible.map((faq) => {
+              const isOpen = openId === faq.id;
+              return (
                 <div
-                  id={`faq-${faq.id}`}
-                  role="region"
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  key={faq.id}
+                  className={`overflow-hidden rounded-2xl bg-white transition-shadow ${
+                    isOpen ? "shadow-lg shadow-emerald-950/10" : "shadow-sm"
                   }`}
                 >
-                  <div className="overflow-hidden">
-                    <p className="px-5 pb-6 text-sm leading-7 text-[#657269] sm:px-6">{faq.answer}</p>
+                  <h3>
+                    <button
+                      onClick={() => setOpenId(isOpen ? null : faq.id)}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-${faq.id}`}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#26352B] sm:px-6 sm:py-5"
+                    >
+                      <span className="text-sm font-bold sm:text-base">{faq.question}</span>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                          isOpen ? "rotate-45 bg-[#26352B] text-white" : "bg-[#E5F3E8] text-[#26352B]"
+                        }`}
+                      >
+                        <Plus size={16} />
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-${faq.id}`}
+                    role="region"
+                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-5 pb-6 text-sm leading-7 text-[#657269] sm:px-6">{faq.answer}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
