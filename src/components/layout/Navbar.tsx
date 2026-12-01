@@ -41,7 +41,7 @@ export default function Navbar() {
     <>
       {/* Logo: absolute, jadi ikut naik dan hilang saat halaman di-scroll.
           Tingginya sama dengan navbar (h-14) supaya sejajar. */}
-      <div className="pointer-events-none absolute inset-x-0 top-4 z-30 px-4 sm:px-8">
+      <div className="pointer-events-none absolute inset-x-0 top-4 z-30 px-4 sm:px-8 print:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center">
           <Link to="/#beranda" className="pointer-events-auto flex items-center gap-2.5 font-bold text-[#26352B]">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#26352B] text-white shadow-md">
