@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import mockGejala from '../data/mockGejala.json';
 import {
   prosesDiagnosisCF,
@@ -150,7 +151,7 @@ export default function ConsultationPage() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#E5F3E8] px-4 pt-14 pb-6 sm:py-7 print:min-h-0 print:overflow-visible print:bg-white print:p-0">
+    <section className="relative min-h-[calc(100dvh-5rem)] overflow-hidden bg-[#E5F3E8] px-4 pt-24 pb-8 sm:pt-24 sm:pb-10 print:min-h-0 print:overflow-visible print:bg-white print:p-0">
       {/* Animasi Melayang 3D Lambat (Non-Distracting) */}
       <style>{`
         @keyframes floatMed3D {
@@ -162,31 +163,6 @@ export default function ConsultationPage() {
           50% { transform: translate3d(0, 12px, 0) rotate(-3deg); }
         }
       `}</style>
-
-      {/* TOMBOL KEMBALI KE BERANDA (POJOK KIRI ATAS) */}
-      <a
-        href="/"
-        aria-label="Kembali ke Beranda"
-        className="group absolute top-4 left-4 z-20 inline-flex items-center gap-2 rounded-2xl border-2 border-[#26352B]/15 bg-[#FFFFFF]/95 px-3.5 py-2 text-xs font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.16)] backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:bg-[#FFFFFF] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(38,53,43,0.16)] sm:top-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-sm print:hidden"
-      >
-        {/* Ikon Panah Kiri + Rumah */}
-        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#E5F3E8] text-[#26352B] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:bg-[#26352B] group-hover:text-[#FFFFFF]">
-          <svg
-            className="h-3.5 w-3.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-            />
-          </svg>
-        </span>
-        <span>Kembali ke Beranda</span>
-      </a>
 
       {/* LAYER BACKGROUND ELEMEN 3D MEDIS */}
       <div
@@ -312,7 +288,7 @@ export default function ConsultationPage() {
 
         {/* 3. KANAN ATAS: 3D Heart & EKG Pulse */}
         <svg
-          className="absolute top-14 right-4 hidden h-36 w-36 opacity-30 drop-shadow-[0_18px_20px_rgba(2,44,34,0.2)] md:block lg:right-12 lg:h-44 lg:w-44"
+          className="absolute top-24 right-4 hidden h-36 w-36 opacity-30 drop-shadow-[0_18px_20px_rgba(2,44,34,0.2)] md:block lg:right-12 lg:h-44 lg:w-44"
           style={{ animation: 'floatMed3DReverse 8.5s ease-in-out infinite' }}
           viewBox="0 0 200 200"
           fill="none"
@@ -397,6 +373,32 @@ export default function ConsultationPage() {
           step === 'result' ? 'max-w-3xl print:max-w-none' : 'max-w-2xl'
         }`}
       >
+        {/* Tombol Kembali ke Beranda (di bawah Navbar agar tidak tertumpuk) */}
+        <div className="mb-4 flex justify-start print:hidden">
+          <Link
+            to="/"
+            aria-label="Kembali ke Beranda"
+            className="group inline-flex items-center gap-2 rounded-2xl border-2 border-[#26352B]/15 bg-[#FFFFFF]/95 px-3.5 py-2 text-xs font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.16)] backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:bg-[#FFFFFF] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(38,53,43,0.16)] sm:px-4 sm:py-2 sm:text-sm"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#E5F3E8] text-[#26352B] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:bg-[#26352B] group-hover:text-[#FFFFFF]">
+              <svg
+                className="h-3.5 w-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.5}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+                />
+              </svg>
+            </span>
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
         {/* Header Halaman */}
         <div className="mb-4 text-center print:hidden">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#26352B]/15 bg-[#FFFFFF]/90 px-4 py-1 text-xs font-semibold text-[#26352B] shadow-sm backdrop-blur-sm">
@@ -516,6 +518,6 @@ export default function ConsultationPage() {
           />
         )}
       </div>
-    </main>
+    </section>
   );
 }
