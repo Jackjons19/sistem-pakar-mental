@@ -2,13 +2,6 @@
   command = "npm run build"
   publish = "dist"
 
-# Mencegah halaman error 404 saat pengguna me-refresh halaman di React Router
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-
-# Pengaturan Keamanan Dasar Website
 [[headers]]
   for = "/*"
   [headers.values]
