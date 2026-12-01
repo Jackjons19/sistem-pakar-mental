@@ -3,13 +3,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Calculator, ChevronDown } from 'lucide-react';
 import {
   GEJALA,
-  type HasilDiagnosis,
+  type HasilDiagnosisPenyakit,
   type PenyakitId,
 } from '../../lib/certaintyFactor';
 import { DISORDER_THEME, getSkalaLabel } from './resultTheme';
 
 interface CFBreakdownAccordionProps {
-  diagnosa: readonly HasilDiagnosis[];
+  diagnosa: readonly HasilDiagnosisPenyakit[];
   gejalaMap: Readonly<Record<string, string>>;
 }
 
@@ -24,6 +24,9 @@ export function CFBreakdownAccordion({
 
   const selectedDiagnosis =
     diagnosa.find((d) => d.penyakitId === activeTab) ?? diagnosa[0];
+  const detailMap = new Map(
+    (selectedDiagnosis?.gejalaTerpilih ?? []).map((g) => [g.gejalaId, g])
+  );
 
   return (
     <section
@@ -112,7 +115,7 @@ export function CFBreakdownAccordion({
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: theme.color }}
                       />
-                      <span>{item.namaPenyakit}</span>
+                      <span>{item.nama}</span>
                       <span className="opacity-80">
                         ({item.persentase.toFixed(1)}%)
                       </span>
@@ -126,7 +129,7 @@ export function CFBreakdownAccordion({
                 <div className="rounded-2xl border border-dashed border-[#26352B]/20 bg-[#E5F3E8]/35 p-5 text-center text-sm text-[#526458]">
                   Tidak ada gejala aktif untuk{' '}
                   <strong className="text-[#26352B]">
-                    {selectedDiagnosis.namaPenyakit}
+                    {selectedDiagnosis.nama}
                   </strong>{' '}
                   (semua gejala terkait dijawab <em>Tidak Pernah / 0</em>),
                   sehingga nilai <strong>CF Kombinasi Akhir = 0.0000 (0%)</strong>.
@@ -152,11 +155,15 @@ export function CFBreakdownAccordion({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#26352B]/10 bg-[#FFFFFF]">
-                      {selectedDiagnosis.langkahPerhitungan.map((step, index) => {
+                      {selectedDiagnosis.langkahPerhitungan.map((step) => {
+                        const detail = detailMap.get(step.gejalaId);
                         const namaGejala =
-                          GEJALA[step.gejalaId] ??
+                          GEJALA[step.gejalaId]?.nama ??
+                          detail?.nama ??
                           gejalaMap[step.gejalaId] ??
                           step.gejalaId;
+                        const cfUserVal = detail?.cfUser ?? 0;
+                        const cfPakarVal = detail?.cfPakar ?? 0;
                         return (
                           <tr
                             key={`${selectedDiagnosis.penyakitId}-${step.gejalaId}`}
@@ -168,24 +175,24 @@ export function CFBreakdownAccordion({
                               </span>
                               <span className="font-medium">{namaGejala}</span>
                               <span className="mt-0.5 block text-[11px] text-[#657269]">
-                                Langkah {index + 1}: {getSkalaLabel(step.skalaUser)}
+                                Langkah {step.step}: {getSkalaLabel(cfUserVal)}
                               </span>
                             </td>
                             <td className="px-3 py-3 text-right font-mono font-semibold text-[#526458]">
-                              {step.skalaUser.toFixed(2)}
+                              {cfUserVal.toFixed(2)}
                             </td>
                             <td className="px-3 py-3 text-right font-mono font-semibold text-[#526458]">
-                              {step.cfPakar.toFixed(2)}
+                              {cfPakarVal.toFixed(2)}
                             </td>
                             <td className="px-3 py-3 text-right font-mono font-bold text-[#26352B]">
-                              {step.cfUser.toFixed(4)}
+                              {step.cfNew.toFixed(4)}
                             </td>
                             <td className="px-3.5 py-3 text-right font-mono">
                               <span className="block text-[10px] text-[#657269]">
-                                {step.cfLama.toFixed(4)} →
+                                {step.cfOld.toFixed(4)} →
                               </span>
                               <span className="font-extrabold text-[#064E3B]">
-                                {step.cfBaru.toFixed(4)}
+                                {step.cfResult.toFixed(4)}
                               </span>
                             </td>
                           </tr>
@@ -195,7 +202,7 @@ export function CFBreakdownAccordion({
                     <tfoot>
                       <tr className="border-t-2 border-[#26352B]/15 bg-[#E5F3E8]/60 font-bold text-[#26352B]">
                         <td colSpan={4} className="px-3.5 py-3 text-right">
-                          CF Kombinasi Akhir ({selectedDiagnosis.namaPenyakit})
+                          CF Kombinasi Akhir ({selectedDiagnosis.nama})
                         </td>
                         <td className="px-3.5 py-3 text-right font-mono text-sm font-extrabold text-[#064E3B]">
                           {selectedDiagnosis.cfAkhir.toFixed(4)} (

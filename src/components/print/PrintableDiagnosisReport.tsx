@@ -1,4 +1,4 @@
-import { GEJALA, type HasilProses } from '../../lib/certaintyFactor';
+import { GEJALA, type HasilDiagnosis } from '../../lib/certaintyFactor';
 import type { BiodataUser } from '../consultation/BiodataForm';
 import type { GejalaItem } from '../consultation/QuestionnaireStepper';
 import {
@@ -9,7 +9,7 @@ import {
 
 interface PrintableDiagnosisReportProps {
   biodata: BiodataUser;
-  hasil: HasilProses;
+  hasil: HasilDiagnosis;
   jawaban: Record<string, number>;
   gejalaList: readonly GejalaItem[];
   tanggalKonsultasi: Date;
@@ -22,7 +22,7 @@ export function PrintableDiagnosisReport({
   gejalaList,
   tanggalKonsultasi,
 }: PrintableDiagnosisReportProps) {
-  const dominant = hasil.diagnosa[0];
+  const dominant = hasil.penyakitUtama;
 
   const activeSymptoms = gejalaList
     .map((item) => {
@@ -30,7 +30,7 @@ export function PrintableDiagnosisReport({
       const skala = toSkalaUser(raw);
       return {
         id: item.id,
-        nama: GEJALA[item.id] ?? item.nama_gejala,
+        nama: GEJALA[item.id]?.nama ?? item.nama_gejala,
         skala,
         label: getSkalaLabel(skala),
       };
@@ -109,7 +109,7 @@ export function PrintableDiagnosisReport({
             <p className="mt-0.5 text-lg font-extrabold text-[#26352B]">
               {hasil.isSehat
                 ? 'Sehat / Normal (K0)'
-                : `${dominant.namaPenyakit} — ${dominant.namaKategori} (${dominant.kategori})`}
+                : `${dominant.nama} — ${dominant.kategori.label} (${dominant.kategori.id})`}
             </p>
           </div>
           <div className="text-right">
@@ -152,7 +152,7 @@ export function PrintableDiagnosisReport({
             </tr>
           </thead>
           <tbody>
-            {hasil.diagnosa.map((item) => {
+            {hasil.semuaHasil.map((item) => {
               const theme = DISORDER_THEME[item.penyakitId];
               return (
                 <tr key={item.penyakitId}>
@@ -164,10 +164,10 @@ export function PrintableDiagnosisReport({
                       className="mr-2 inline-block h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: theme.color }}
                     />
-                    {item.namaPenyakit}
+                    {item.nama}
                   </td>
                   <td className="border border-[#26352B]/20 px-3 py-2">
-                    {item.kategori} ({item.namaKategori})
+                    {item.kategori.id} ({item.kategori.label})
                   </td>
                   <td className="border border-[#26352B]/20 px-3 py-2 text-right font-mono">
                     {item.cfAkhir.toFixed(4)}
@@ -235,9 +235,9 @@ export function PrintableDiagnosisReport({
       {/* Saran Penanganan */}
       <section className="mt-4 break-inside-avoid rounded-xl border border-[#26352B]/20 p-3.5">
         <h2 className="mb-2 text-xs font-extrabold tracking-wide text-[#26352B] uppercase">
-          Saran Penanganan ({dominant.kategori} · {dominant.namaKategori})
+          Saran Penanganan ({dominant.kategori.id} · {dominant.kategori.label})
         </h2>
-        {dominant.kategori === 'K3' && (
+        {dominant.kategori.id === 'K3' && (
           <p className="mb-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900">
             PERINGATAN DARURAT KLINIS: Segera konsultasikan kondisi ini dengan
             psikiater/psikolog klinis atau hubungi Layanan Konseling SEJIWA 119

@@ -4,7 +4,8 @@ import mockGejala from '../data/mockGejala.json';
 import {
   prosesDiagnosisCF,
   type GejalaInput,
-  type HasilProses,
+  type HasilDiagnosis,
+  type RuleCFInput,
 } from '../lib/certaintyFactor';
 import type { RiwayatKonsultasiInsert } from '../types/database';
 import {
@@ -24,23 +25,23 @@ const hasSupabaseEnv = Boolean(
 
 async function saveDiagnosisHistory(
   biodata: BiodataUser,
-  hasil: HasilProses,
+  hasil: HasilDiagnosis,
   jawaban: Record<string, number>
 ): Promise<void> {
   if (!hasSupabaseEnv) return;
-  const top = hasil.diagnosa[0];
-  if (!top) return;
+  const top = hasil.penyakitUtama;
 
   const payload: RiwayatKonsultasiInsert = {
     nama_pengguna: biodata.namaInisial.trim() || 'Anonim',
     usia: typeof biodata.usia === 'number' ? biodata.usia : 0,
     jenis_kelamin: biodata.jenisKelamin || '-',
-    penyakit_tertinggi: hasil.isSehat ? 'Sehat / Normal' : top.namaPenyakit,
+    penyakit_tertinggi: hasil.isSehat ? 'Sehat / Normal' : top.nama,
     nilai_cf_tertinggi: top.cfAkhir,
     persentase_cf: top.persentase,
     detail_perhitungan: {
       isSehat: hasil.isSehat,
-      diagnosa: hasil.diagnosa,
+      penyakitUtama: top.nama,
+      semuaHasil: hasil.semuaHasil,
       jawaban,
     },
   };
@@ -66,38 +67,50 @@ export default function ConsultationPage() {
   const [gejalaList, setGejalaList] = useState<GejalaItem[]>(
     mockGejala as GejalaItem[]
   );
-  const [hasilDiagnosis, setHasilDiagnosis] = useState<HasilProses | null>(
+  const [rulesCF, setRulesCF] = useState<RuleCFInput[] | null>(null);
+  const [hasilDiagnosis, setHasilDiagnosis] = useState<HasilDiagnosis | null>(
     null
   );
   const [tanggalKonsultasi, setTanggalKonsultasi] = useState<Date>(
     () => new Date()
   );
 
-  // Ambil daftar gejala dari Supabase jika env aktif, dengan fallback otomatis ke mockGejala.json
+  // Ambil daftar gejala dan aturan CF dari Supabase jika env aktif, dengan fallback otomatis
   useEffect(() => {
     if (!hasSupabaseEnv) return;
     let cancelled = false;
 
-    const loadGejala = async () => {
+    const loadMasterData = async () => {
       try {
-        const { ambilGejala } = await import('../lib/supabaseClient');
-        const rows = await ambilGejala();
-        if (cancelled || rows.length === 0) return;
-
-        setGejalaList(
-          rows.map((g) => ({
-            id: g.id,
-            nama_gejala: g.nama_gejala,
-            kategori_terkait: g.kategori_terkait ?? '',
-            pertanyaan_kuesioner: g.pertanyaan_kuesioner ?? g.nama_gejala,
-          }))
+        const { ambilGejala, ambilRuleCF } = await import(
+          '../lib/supabaseClient'
         );
+        const [gejalaRows, ruleRows] = await Promise.all([
+          ambilGejala().catch(() => []),
+          ambilRuleCF().catch(() => []),
+        ]);
+        if (cancelled) return;
+
+        if (gejalaRows.length > 0) {
+          setGejalaList(
+            gejalaRows.map((g) => ({
+              id: g.id,
+              nama_gejala: g.nama_gejala,
+              kategori_terkait: g.kategori_terkait ?? '',
+              pertanyaan_kuesioner: g.pertanyaan_kuesioner ?? g.nama_gejala,
+            }))
+          );
+        }
+
+        if (ruleRows.length > 0) {
+          setRulesCF(ruleRows);
+        }
       } catch {
-        // Tetap gunakan mockGejala.json secara otomatis
+        // Tetap gunakan mockGejala.json & CF_RULES secara otomatis
       }
     };
 
-    void loadGejala();
+    void loadMasterData();
     return () => {
       cancelled = true;
     };
@@ -123,7 +136,7 @@ export default function ConsultationPage() {
       seenIds.add(item.id);
       inputGejala.push({
         gejalaId: item.id,
-        skalaUser: toSkalaUser(jawaban[item.id] ?? 0),
+        cfUser: toSkalaUser(jawaban[item.id] ?? 0),
       });
     }
 
@@ -131,11 +144,14 @@ export default function ConsultationPage() {
       if (seenIds.has(gejalaId)) continue;
       inputGejala.push({
         gejalaId,
-        skalaUser: toSkalaUser(value),
+        cfUser: toSkalaUser(value),
       });
     }
 
-    const hasil = prosesDiagnosisCF(inputGejala);
+    const hasil =
+      rulesCF && rulesCF.length > 0
+        ? prosesDiagnosisCF(inputGejala, rulesCF)
+        : prosesDiagnosisCF(inputGejala);
     setHasilDiagnosis(hasil);
     setTanggalKonsultasi(new Date());
     setStep('result');

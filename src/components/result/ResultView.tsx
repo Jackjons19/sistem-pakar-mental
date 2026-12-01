@@ -1,6 +1,6 @@
 import { CheckCircle2, Printer, RotateCcw, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
-import type { HasilProses } from '../../lib/certaintyFactor';
+import type { HasilDiagnosis } from '../../lib/certaintyFactor';
 import type { BiodataUser } from '../consultation/BiodataForm';
 import type { GejalaItem } from '../consultation/QuestionnaireStepper';
 import { PrintableDiagnosisReport } from '../print/PrintableDiagnosisReport';
@@ -11,7 +11,7 @@ import { SolutionCard } from './SolutionCard';
 
 interface ResultViewProps {
   biodata: BiodataUser;
-  hasil: HasilProses;
+  hasil: HasilDiagnosis;
   jawaban: Record<string, number>;
   gejalaList: readonly GejalaItem[];
   tanggalKonsultasi: Date;
@@ -28,9 +28,9 @@ export function ResultView({
   onBackToQuestionnaire,
   onReset,
 }: ResultViewProps) {
-  const dominant = hasil.diagnosa[0];
+  const dominant = hasil.penyakitUtama;
   const dominantTheme = DISORDER_THEME[dominant.penyakitId];
-  const dominantSeverity = SEVERITY_STYLE[dominant.kategori];
+  const dominantSeverity = SEVERITY_STYLE[dominant.kategori.id];
 
   const gejalaMap: Record<string, string> = {};
   for (const item of gejalaList) {
@@ -98,22 +98,22 @@ export function ResultView({
                   }}
                 >
                   {hasil.isSehat
-                    ? `${dominant.kategori} · ${dominant.namaKategori}`
-                    : `Indikasi Dominan · ${dominant.kategori} (${dominant.namaKategori})`}
+                    ? `${dominant.kategori.id} · ${dominant.kategori.label}`
+                    : `Indikasi Dominan · ${dominant.kategori.id} (${dominant.kategori.label})`}
                 </span>
 
                 <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#26352B] sm:text-2xl">
                   {hasil.isSehat
                     ? 'Kondisi Mental Sehat / Normal'
-                    : dominant.namaPenyakit}
+                    : dominant.nama}
                 </h2>
 
                 <p className="mt-1 text-sm text-[#526458]">
                   {hasil.isSehat
                     ? dominant.persentase === 0
                       ? 'Seluruh 21 gejala dijawab Tidak Pernah. Tidak ditemukan indikasi gangguan signifikan.'
-                      : `Indikasi tertinggi tercatat pada ${dominant.namaPenyakit} sebesar ${dominant.persentase.toFixed(1)}% (masih dalam batas sehat/normal 0–25%).`
-                    : `Berdasarkan 21 gejala yang kamu isi, indikasi tertinggi mengarah pada ${dominant.namaPenyakit} dengan tingkat keyakinan ${dominant.persentase.toFixed(1)}%.`}
+                      : `Indikasi tertinggi tercatat pada ${dominant.nama} sebesar ${dominant.persentase.toFixed(1)}% (masih dalam batas sehat/normal 0–25%).`
+                    : `Berdasarkan 21 gejala yang kamu isi, indikasi tertinggi mengarah pada ${dominant.nama} dengan tingkat keyakinan ${dominant.persentase.toFixed(1)}%.`}
                 </p>
               </div>
             </div>
@@ -177,15 +177,15 @@ export function ResultView({
           </div>
 
           <div className="space-y-3">
-            {hasil.diagnosa.map((item, idx) => (
+            {hasil.semuaHasil.map((item, idx) => (
               <CFGaugeBar
                 key={item.penyakitId}
                 penyakitId={item.penyakitId}
-                namaPenyakit={item.namaPenyakit}
+                namaPenyakit={item.nama}
                 persentase={item.persentase}
                 cfAkhir={item.cfAkhir}
-                kategori={item.kategori}
-                namaKategori={item.namaKategori}
+                kategori={item.kategori.id}
+                namaKategori={item.kategori.label}
                 isDominant={!hasil.isSehat && idx === 0}
                 delay={idx * 0.12}
               />
@@ -195,16 +195,16 @@ export function ResultView({
 
         {/* Kartu Solusi & Peringatan Klinis */}
         <SolutionCard
-          kategori={dominant.kategori}
-          namaKategori={dominant.namaKategori}
-          namaPenyakit={dominant.namaPenyakit}
+          kategori={dominant.kategori.id}
+          namaKategori={dominant.kategori.label}
+          namaPenyakit={dominant.nama}
           persentase={dominant.persentase}
           solusi={dominant.solusi}
           isSehat={hasil.isSehat}
         />
 
         {/* Accordion Rincian Perhitungan CF */}
-        <CFBreakdownAccordion diagnosa={hasil.diagnosa} gejalaMap={gejalaMap} />
+        <CFBreakdownAccordion diagnosa={hasil.semuaHasil} gejalaMap={gejalaMap} />
       </motion.div>
 
       {/* Layout Khusus Cetak PDF (Muncul hanya saat window.print()) */}
