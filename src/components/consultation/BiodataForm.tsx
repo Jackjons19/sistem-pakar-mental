@@ -1,0 +1,243 @@
+import { useState, type FormEvent, type MouseEvent } from 'react';
+
+export interface BiodataUser {
+  namaInisial: string;
+  usia: number | '';
+  jenisKelamin: 'Laki-laki' | 'Perempuan' | '';
+}
+
+interface BiodataFormProps {
+  initialData: BiodataUser;
+  onNext: (data: BiodataUser) => void;
+}
+
+export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
+  const [formData, setFormData] = useState<BiodataUser>(initialData);
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+
+  const namaValid = formData.namaInisial.trim().length > 0;
+  const usiaValid = typeof formData.usia === 'number' && formData.usia >= 15;
+  const genderValid = formData.jenisKelamin !== '';
+  const isFormValid = namaValid && usiaValid && genderValid;
+
+  const filledCount = [namaValid, usiaValid, genderValid].filter(Boolean).length;
+  const progressPercent = Math.round((filledCount / 3) * 100);
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const rotateX = ((y - centerY) / centerY) * -4;
+    const rotateY = ((x - centerX) / centerX) * 4;
+
+    setTilt({ rotateX, rotateY });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ rotateX: 0, rotateY: 0 });
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!isFormValid) return;
+
+    onNext({
+      ...formData,
+      namaInisial: formData.namaInisial.trim(),
+    });
+  };
+
+  return (
+    <div className="relative mx-auto w-full max-w-md py-2 [perspective:1200px]">
+      {/* Elemen Dekorasi 3D Mengambang di Belakang Kartu */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-4 -left-6 h-28 w-28 rounded-full bg-[#26352B]/10 blur-2xl transition-transform duration-500"
+        style={{
+          transform: `translate3d(${tilt.rotateY * -2}px, ${tilt.rotateX * 2}px, 0)`,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-6 -bottom-4 h-32 w-32 rounded-full bg-[#064E3B]/10 blur-2xl transition-transform duration-500"
+        style={{
+          transform: `translate3d(${tilt.rotateY * 2}px, ${tilt.rotateX * -2}px, 0)`,
+        }}
+      />
+
+      {/* Kartu Utama dengan Efek 3D Tilt & Depth Shadow */}
+      <div
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+          transformStyle: 'preserve-3d',
+        }}
+        className="relative rounded-3xl border border-[#26352B]/10 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-15px_rgba(2,44,34,0.16),0_0_0_1px_rgba(38,53,43,0.06)] transition-transform duration-200 ease-out sm:p-7"
+      >
+        {/* Header + Ikon 3D Clay */}
+        <div className="mb-5 flex items-center gap-4">
+          <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#26352B] text-[#FFFFFF] shadow-[0_10px_20px_-5px_rgba(2,44,34,0.45),inset_0_2px_4px_rgba(255,255,255,0.2)] transition-transform duration-300 hover:scale-105 hover:-rotate-3">
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <span className="inline-block rounded-full bg-[#E5F3E8] px-2.5 py-0.5 text-xs font-semibold text-[#26352B]">
+              Langkah 1 dari 2
+            </span>
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#26352B]">
+              Data Diri Singkat
+            </h2>
+          </div>
+        </div>
+
+        {/* Live Progress Bar Kelengkapan Form */}
+        <div className="mb-5">
+          <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#526458]">
+            <span>Kelengkapan Biodata</span>
+            <span className={isFormValid ? 'font-bold text-[#26352B]' : ''}>
+              {filledCount}/3 terisi
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5F3E8] shadow-inner">
+            <div
+              className="h-full rounded-full bg-[#26352B] transition-all duration-500 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Input Nama Inisial */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="text-sm font-semibold text-[#26352B]">
+                Nama Inisial
+              </label>
+              {namaValid && (
+                <span className="text-xs font-semibold text-[#064E3B] transition-opacity duration-300">
+                  ✓ Valid
+                </span>
+              )}
+            </div>
+            <input
+              type="text"
+              placeholder="Contoh: Ny. A atau SB"
+              value={formData.namaInisial}
+              onChange={(e) =>
+                setFormData({ ...formData, namaInisial: e.target.value })
+              }
+              className="w-full rounded-xl border-2 border-[#26352B]/15 bg-[#E5F3E8]/35 px-4 py-2.5 text-sm text-[#26352B] placeholder:text-[#657269]/60 shadow-[inset_0_2px_4px_rgba(2,44,34,0.03)] transition-all duration-200 focus:-translate-y-0.5 focus:border-[#26352B] focus:bg-[#FFFFFF] focus:shadow-[0_8px_20px_-8px_rgba(2,44,34,0.2)] focus:outline-none"
+            />
+          </div>
+
+          {/* Input Usia */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="text-sm font-semibold text-[#26352B]">
+                Usia{' '}
+                <span className="font-normal text-[#657269]">
+                  (min. 15 tahun)
+                </span>
+              </label>
+              {usiaValid && (
+                <span className="text-xs font-semibold text-[#064E3B] transition-opacity duration-300">
+                  ✓ Valid
+                </span>
+              )}
+            </div>
+            <input
+              type="number"
+              min={15}
+              placeholder="Contoh: 21"
+              value={formData.usia}
+              onChange={(e) => {
+                const val = e.target.value;
+                setFormData({
+                  ...formData,
+                  usia: val === '' ? '' : Number(val),
+                });
+              }}
+              className={`w-full rounded-xl border-2 bg-[#E5F3E8]/35 px-4 py-2.5 text-sm text-[#26352B] placeholder:text-[#657269]/60 shadow-[inset_0_2px_4px_rgba(2,44,34,0.03)] transition-all duration-200 focus:-translate-y-0.5 focus:bg-[#FFFFFF] focus:outline-none ${
+                formData.usia !== '' && !usiaValid
+                  ? 'border-rose-500 focus:border-rose-600'
+                  : 'border-[#26352B]/15 focus:border-[#26352B] focus:shadow-[0_8px_20px_-8px_rgba(2,44,34,0.2)]'
+              }`}
+            />
+            {formData.usia !== '' && !usiaValid && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600">
+                <span>⚠</span> Usia minimal untuk mengikuti tes adalah 15 tahun.
+              </p>
+            )}
+          </div>
+
+          {/* Pilihan Jenis Kelamin (3D Tactile Cards) */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-[#26352B]">
+              Jenis Kelamin
+            </label>
+            <div className="grid grid-cols-2 gap-3.5">
+              {(
+                [
+                  { value: 'Laki-laki', emoji: '👨' },
+                  { value: 'Perempuan', emoji: '👩' },
+                ] as const
+              ).map((item) => {
+                const isSelected = formData.jenisKelamin === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() =>
+                      setFormData({ ...formData, jenisKelamin: item.value })
+                    }
+                    className={`group flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-semibold transition-all duration-150 ${
+                      isSelected
+                        ? 'translate-y-0.5 border-[#26352B] bg-[#E5F3E8] text-[#26352B] shadow-[0_2px_0_0_#26352B]'
+                        : 'border-[#26352B]/15 bg-[#FFFFFF] text-[#526458] shadow-[0_5px_0_0_rgba(38,53,43,0.15)] hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:text-[#26352B] hover:shadow-[0_6px_0_0_rgba(38,53,43,0.2)] active:translate-y-1 active:shadow-[0_1px_0_0_rgba(38,53,43,0.15)]'
+                    }`}
+                  >
+                    <span className="text-lg transition-transform duration-200 group-hover:scale-125">
+                      {item.emoji}
+                    </span>
+                    <span>{item.value}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tombol Submit 3D Pushable */}
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={!isFormValid}
+              className={`w-full rounded-2xl px-5 py-3.5 text-sm font-bold tracking-wide transition-all duration-150 ${
+                isFormValid
+                  ? 'cursor-pointer bg-[#26352B] text-[#FFFFFF] shadow-[0_6px_0_0_#17251D,0_12px_24px_-6px_rgba(2,44,34,0.35)] hover:-translate-y-0.5 hover:bg-[#064E3B] active:translate-y-1 active:shadow-[0_2px_0_0_#17251D]'
+                  : 'cursor-not-allowed bg-[#E5F3E8] text-[#657269]/60 shadow-[0_4px_0_0_rgba(38,53,43,0.12)]'
+              }`}
+            >
+              {isFormValid ? 'Mulai Pertanyaan →' : 'Lengkapi Biodata Dahulu'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

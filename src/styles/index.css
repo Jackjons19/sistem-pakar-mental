@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  #root,
+  #root>div {
+    background: #ffffff !important;
+    color: #17251d !important;
+    overflow: visible !important;
+    min-height: auto !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body>#root>div>header,
+  body>#root>div>footer {
+    display: none !important;
+  }
+}
