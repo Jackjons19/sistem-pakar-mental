@@ -14,6 +14,8 @@ interface QuestionnaireStepperProps {
   onAnswerChange: (gejalaId: string, cfUser: number) => void;
   onBackToBiodata: () => void;
   onFinish: () => void;
+  firstStepBackLabel?: string;
+  finishLabel?: string;
 }
 
 export function QuestionnaireStepper({
@@ -22,6 +24,8 @@ export function QuestionnaireStepper({
   onAnswerChange,
   onBackToBiodata,
   onFinish,
+  firstStepBackLabel = 'Biodata',
+  finishLabel = 'Lihat Hasil Diagnosa ✓',
 }: QuestionnaireStepperProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const autoNextTimerRef = useRef<number | null>(null);
@@ -135,7 +139,7 @@ export function QuestionnaireStepper({
             onClick={handlePrev}
             className="cursor-pointer rounded-xl border-2 border-[#26352B]/20 bg-[#FFFFFF] px-4 py-2.5 text-xs font-bold text-[#526458] shadow-[0_3px_0_0_rgba(38,53,43,0.15)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#26352B]/40 hover:text-[#26352B] active:translate-y-0.5 active:shadow-[0_1px_0_0_rgba(38,53,43,0.15)] sm:text-sm"
           >
-            ← {currentIndex === 0 ? 'Biodata' : 'Sebelumnya'}
+            ← {currentIndex === 0 ? firstStepBackLabel : 'Sebelumnya'}
           </button>
 
           <span className="hidden text-[11px] text-[#657269] sm:inline">
@@ -154,7 +158,7 @@ export function QuestionnaireStepper({
                 : 'cursor-not-allowed bg-[#E5F3E8] text-[#657269]/60 shadow-[0_3px_0_0_rgba(38,53,43,0.12)]'
             }`}
           >
-            {isLastQuestion ? 'Lihat Hasil Diagnosa ✓' : 'Selanjutnya →'}
+            {isLastQuestion ? finishLabel : 'Selanjutnya →'}
           </button>
         </div>
       </div>
