@@ -50,28 +50,28 @@ interface QuickScenario {
 const QUICK_SCENARIOS: readonly QuickScenario[] = [
   {
     id: 'multi',
-    label: 'Beberapa Evidence Aktif',
+    label: 'Beberapa Gejala Aktif',
     description:
-      'G01=0.67, G06=0.33, G12=1.00 (memperlihatkan iterasi kombinasi CF)',
+      'G01 = 0.67, G06 = 0.33, G12 = 1.00 untuk melihat iterasi Kombinasi CF.',
     answers: { G01: 0.67, G06: 0.33, G12: 1.0 },
   },
   {
     id: 'cross',
-    label: 'Evidence Lintas Hipotesis',
+    label: 'Gejala Lintas Kondisi',
     description:
-      'G03=0.67, G05=0.67, G11=0.33 (memicu P01, P02, P03 bersamaan)',
+      'G03 = 0.67, G05 = 0.67, G11 = 0.33 yang terhubung ke tiga kondisi sekaligus.',
     answers: { G03: 0.67, G05: 0.67, G11: 0.33 },
   },
   {
     id: 'single',
-    label: 'Evidence Tunggal',
-    description: 'G02=0.67 (hanya 1 aturan P02, tanpa kombinasi tambahan)',
+    label: 'Gejala Tunggal',
+    description: 'G02 = 0.67 yang hanya mengaktifkan satu aturan pada Kecemasan.',
     answers: { G02: 0.67 },
   },
   {
     id: 'zero',
-    label: 'Seluruh Evidence Nol',
-    description: 'Semua 21 gejala bernilai 0.00 (uji status NO_EVIDENCE)',
+    label: 'Seluruh Jawaban Nol',
+    description: 'Semua 21 gejala bernilai 0.00 tanpa dukungan gejala aktif.',
     answers: {},
   },
 ];
@@ -99,12 +99,18 @@ interface ExecutedSimulation {
   result: HasilDiagnosis;
 }
 
+function formatVersionStatus(status: KnowledgeVersion['status']): string {
+  if (status === 'active') return 'Aktif';
+  if (status === 'draft') return 'Draft';
+  return 'Arsip';
+}
+
 function formatReasonLabel(
   reason: 'MATCHED' | 'ZERO_EVIDENCE' | 'UNANSWERED'
 ): string {
-  if (reason === 'MATCHED') return 'Cocok (CF User > 0)';
-  if (reason === 'ZERO_EVIDENCE') return 'Tidak cocok (CF User = 0.00)';
-  return 'Tidak cocok (Belum dijawab)';
+  if (reason === 'MATCHED') return 'Sesuai';
+  if (reason === 'ZERO_EVIDENCE') return 'Tidak sesuai · CF = 0.00';
+  return 'Tidak sesuai · Belum dijawab';
 }
 
 export default function AdminCalculationWorkspacePage() {
@@ -342,8 +348,9 @@ export default function AdminCalculationWorkspacePage() {
             Simulasi Konsultasi
           </h1>
           <p className="mt-1 text-[13px] text-[#526458]">
-            Alur konsultasi 21 pertanyaan tanpa biodata pribadi, disertai
-            pembuktian enam tahapan Certainty Factor.
+            Jalankan alur konsultasi 21 pertanyaan tanpa biodata pribadi untuk
+            meninjau hasil simulasi dan enam tahapan perhitungan Metode
+            Certainty Factor.
           </p>
         </div>
 
@@ -365,7 +372,7 @@ export default function AdminCalculationWorkspacePage() {
                 : 'border border-[#DCE6DF] bg-white text-[#526458]'
             }`}
           >
-            2. Hasil &amp; Pembuktian CF
+            2. Hasil Simulasi
           </span>
         </div>
       </div>
@@ -380,39 +387,41 @@ export default function AdminCalculationWorkspacePage() {
               </span>
               <div>
                 <h2 className="text-base font-bold text-[#26352B]">
-                  Mulai Simulasi Konsultasi (21 Pertanyaan)
+                  Mulai Simulasi Konsultasi
                 </h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-[#526458]">
                   Jawab 21 pertanyaan gejala secara berurutan seperti alur
-                  konsultasi pengguna MindCare. Setelah selesai, sistem
-                  menampilkan ringkasan hasil skrining beserta pembuktian enam
-                  tahapan metode Certainty Factor.
+                  konsultasi publik. Setelah selesai, sistem menampilkan hasil
+                  simulasi beserta enam tahapan perhitungan Metode Certainty
+                  Factor.
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#DCE6DF] bg-[#F4F7F5] px-4 py-3 text-xs">
-              <label
-                htmlFor="sim-version-select"
-                className="text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase"
-              >
-                Versi Basis Pengetahuan
-              </label>
-              <select
-                id="sim-version-select"
-                value={selectedVersionId ?? ''}
-                onChange={(e) =>
-                  void handleVersionChange(Number(e.target.value))
-                }
-                className="h-[34px] rounded border border-[#DCE6DF] bg-white px-3 font-semibold text-[#26352B] outline-none focus:border-[#064E3B]"
-              >
-                {versions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.version_code} ({v.status})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {versions.length > 1 && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#DCE6DF] bg-[#F4F7F5] px-4 py-3 text-xs">
+                <label
+                  htmlFor="sim-version-select"
+                  className="text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase"
+                >
+                  Basis Pengetahuan
+                </label>
+                <select
+                  id="sim-version-select"
+                  value={selectedVersionId ?? ''}
+                  onChange={(e) =>
+                    void handleVersionChange(Number(e.target.value))
+                  }
+                  className="h-[34px] rounded border border-[#DCE6DF] bg-white px-3 font-semibold text-[#26352B] outline-none focus:border-[#064E3B]"
+                >
+                  {versions.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.version_code} · {formatVersionStatus(v.status)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-[#526458]">
@@ -431,11 +440,11 @@ export default function AdminCalculationWorkspacePage() {
 
           <section className="rounded-[6px] bg-white p-5">
             <h3 className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              Skenario Cepat untuk Demonstrasi (Opsional)
+              Skenario Cepat
             </h3>
             <p className="mt-1 text-xs text-[#526458]">
-              Pilih kasus sintetis untuk langsung melihat hasil simulasi dan
-              pembuktian 6 tahapan CF. Jawaban tetap dapat diubah setelahnya.
+              Pilih skenario berikut untuk langsung melihat hasil simulasi dan
+              tahapan perhitungan. Jawaban tetap dapat diubah setelahnya.
             </p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {QUICK_SCENARIOS.map((preset) => (
@@ -463,10 +472,16 @@ export default function AdminCalculationWorkspacePage() {
         <section className="space-y-4 pt-2">
           <div className="mx-auto flex max-w-2xl items-center justify-between text-xs text-[#526458]">
             <span>
-              Versi simulasi:{' '}
-              <strong className="font-mono text-[#26352B]">
-                {selectedVersion?.version_code ?? '—'}
-              </strong>
+              {selectedVersion && selectedVersion.status !== 'active' ? (
+                <>
+                  Basis pengetahuan:{' '}
+                  <strong className="font-mono text-[#26352B]">
+                    {selectedVersion.version_code}
+                  </strong>
+                </>
+              ) : (
+                'Kuesioner Simulasi Konsultasi'
+              )}
             </span>
             <span>
               Terjawab:{' '}
@@ -499,14 +514,16 @@ export default function AdminCalculationWorkspacePage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE6DF] pb-3 text-xs">
               <div className="flex flex-wrap items-center gap-2 font-semibold text-[#26352B]">
                 <span className="rounded bg-[#ECF3EE] px-2.5 py-1 font-mono text-[#064E3B]">
-                  Versi: {executed.versionCode}
-                </span>
-                <span className="rounded bg-[#ECF3EE] px-2.5 py-1 font-mono text-[#26352B]">
                   Gejala Aktif: {result.totalGejalaAktif} / {gejalaList.length}
                 </span>
+                {selectedVersion && selectedVersion.status !== 'active' && (
+                  <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-amber-900">
+                    Draft: {executed.versionCode}
+                  </span>
+                )}
               </div>
               <span className="text-[11px] text-[#526458]">
-                Simulasi Administrator · Tidak Disimpan ke Riwayat
+                Hasil Simulasi · Tidak Disimpan ke Riwayat
               </span>
             </div>
 
@@ -539,27 +556,29 @@ export default function AdminCalculationWorkspacePage() {
                     }}
                   >
                     {!hasEvidence
-                      ? 'NO_EVIDENCE · Tidak Ada Evidence Pendukung'
+                      ? 'Tidak Ada Dukungan Gejala'
                       : result.isSehat
-                        ? `${dominantKategori.id} · ${dominantKategori.label}`
-                        : `Dukungan Tertinggi · ${dominantKategori.id} (${dominantKategori.label})`}
+                        ? dominantKategori.label
+                        : `Hipotesis dengan Dukungan Tertinggi · ${dominantKategori.label}`}
                   </span>
 
                   <h2 className="mt-1.5 text-xl font-bold text-[#26352B]">
                     {!hasEvidence
-                      ? 'Tidak Ada Evidence Pendukung'
+                      ? 'Tidak Terdapat Dukungan Gejala'
                       : dominant!.nama}
                   </h2>
 
                   <p className="mt-1 text-[13px] leading-relaxed text-[#526458]">
-                    {trace.stage6Conclusion.summary}
+                    {!hasEvidence
+                      ? 'Tidak terdapat dukungan gejala berdasarkan jawaban yang diberikan. Tidak ada hipotesis utama yang dipilih dan hasil ini tidak menyimpulkan pengguna pasti sehat secara klinis.'
+                      : `Hipotesis dengan dukungan tertinggi mengarah pada ${dominant!.nama} dengan nilai CF ${dominant!.cfAkhir.toFixed(4)} atau tingkat keyakinan ${dominant!.persentase.toFixed(2)}% pada kategori ${dominant!.kategori.label}.`}
                   </p>
                 </div>
               </div>
 
               <div className="flex shrink-0 flex-row items-baseline justify-between rounded border border-[#DCE6DF] bg-[#F4F7F5] px-4 py-3 sm:flex-col sm:items-end">
                 <span className="text-[10px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-                  {hasEvidence ? 'Keyakinan CF' : 'Status CF'}
+                  Tingkat Keyakinan
                 </span>
                 <span className="font-mono text-3xl font-bold text-[#26352B]">
                   {(dominant?.persentase ?? 0).toFixed(2)}%
@@ -575,7 +594,7 @@ export default function AdminCalculationWorkspacePage() {
                 role="status"
                 className="mt-4 rounded border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
               >
-                <strong>Skor Seri (Tie):</strong>{' '}
+                <strong>Skor Seri:</strong>{' '}
                 {tiedTopHypotheses
                   .map(
                     (h) =>
@@ -589,7 +608,7 @@ export default function AdminCalculationWorkspacePage() {
             {/* Perbandingan Ketiga Hipotesis (Reuse CFGaugeBar) */}
             <div className="mt-5 border-t border-[#DCE6DF] pt-4">
               <h3 className="mb-3 text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-                Perbandingan Ketiga Hipotesis
+                Perbandingan Tingkat Keyakinan
               </h3>
               <div className="space-y-3">
                 {result.semuaHasil.map((item, idx) => (
@@ -600,7 +619,9 @@ export default function AdminCalculationWorkspacePage() {
                     persentase={item.persentase}
                     cfAkhir={item.cfAkhir}
                     kategori={item.kategori.id}
-                    namaKategori={item.kategori.label}
+                    namaKategori={
+                      hasEvidence ? item.kategori.label : 'Tidak Ada Dukungan'
+                    }
                     isDominant={hasEvidence && !result.isSehat && idx === 0}
                     delay={idx * 0.08}
                   />
@@ -609,10 +630,9 @@ export default function AdminCalculationWorkspacePage() {
             </div>
 
             <p className="mt-4 rounded border border-[#DCE6DF] bg-[#F4F7F5] px-3.5 py-2.5 text-xs leading-relaxed text-[#526458]">
-              <strong className="text-[#26352B]">
-                Disclaimer Skrining Awal:
-              </strong>{' '}
-              {trace.stage6Conclusion.disclaimer}
+              <strong className="text-[#26352B]">Catatan Skrining:</strong>{' '}
+              MindCare merupakan sistem skrining awal berbasis Metode Certainty
+              Factor dan bukan pengganti diagnosis profesional.
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#DCE6DF] pt-4">
@@ -621,7 +641,7 @@ export default function AdminCalculationWorkspacePage() {
                 onClick={() => setStep('questionnaire')}
                 className="h-[37px] cursor-pointer rounded border border-[#DCE6DF] bg-white px-4 text-xs font-semibold text-[#26352B] hover:bg-[#F4F7F5]"
               >
-                ← Tinjau / Ubah Jawaban
+                ← Ubah Jawaban
               </button>
               <button
                 type="button"
@@ -634,21 +654,19 @@ export default function AdminCalculationWorkspacePage() {
             </div>
           </section>
 
-          {/* "BAGAIMANA HASIL INI DIPEROLEH?" — PEMBUKTIAN 6 TAHAPAN CF */}
+          {/* TAHAPAN PERHITUNGAN METODE CERTAINTY FACTOR */}
           <section
-            aria-label="Bagaimana Hasil Ini Diperoleh"
+            aria-label="Tahapan Perhitungan Metode Certainty Factor"
             className="space-y-3"
           >
             <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
               <div>
                 <h2 className="text-lg font-bold tracking-tight text-[#26352B]">
-                  Bagaimana Hasil Ini Diperoleh?
+                  Tahapan Perhitungan
                 </h2>
                 <p className="text-xs text-[#526458]">
-                  Pembuktian matematis lengkap enam tahapan Certainty Factor
-                  (versi{' '}
-                  <strong className="font-mono">{executed.versionCode}</strong>
-                  ).
+                  Rincian enam tahapan perhitungan Metode Certainty Factor
+                  berdasarkan jawaban simulasi.
                 </p>
               </div>
               <button
@@ -663,16 +681,16 @@ export default function AdminCalculationWorkspacePage() {
               </button>
             </div>
 
-            {/* TAHAP 1: USER EVIDENCE */}
+            {/* TAHAP 1: NILAI CF PENGGUNA */}
             <StageAccordion
               num="01"
-              title="User Evidence"
+              title="Nilai CF Pengguna"
               summary={`${result.totalGejalaAktif} dari ${trace.stage1UserEvidence.length} gejala aktif`}
               isOpen={openStages.stage1}
               onToggle={() => toggleStage('stage1')}
             >
               <StageSpecBlock
-                objective="Mengumpulkan tingkat keyakinan pengguna (CF User) untuk seluruh 21 gejala."
+                objective="Mengumpulkan Nilai CF Pengguna untuk seluruh 21 gejala."
                 input="21 jawaban kuesioner pada skala {0.00, 0.33, 0.67, 1.00}."
                 formula="CF_user(G_i) ∈ [0, 1]; aktif jika CF_user(G_i) > 0"
                 substitution={`Gejala aktif = ${result.totalGejalaAktif} / ${trace.stage1UserEvidence.length}`}
@@ -682,12 +700,12 @@ export default function AdminCalculationWorkspacePage() {
                         .filter((e) => e.isActive)
                         .map((e) => `${e.gejalaId}=${e.cfUser.toFixed(2)}`)
                         .join(', ')
-                    : 'Tidak ada gejala aktif (seluruhnya 0.00)'
+                    : 'Tidak ada gejala aktif'
                 }
                 interpretation={
                   result.totalGejalaAktif > 0
-                    ? `${result.totalGejalaAktif} gejala aktif diteruskan ke pencocokan aturan.`
-                    : 'Seluruh gejala bernilai 0.00 sehingga tidak ada aturan yang cocok.'
+                    ? `${result.totalGejalaAktif} gejala aktif diteruskan ke tahap pencocokan aturan.`
+                    : 'Seluruh gejala bernilai 0.00 sehingga tidak terdapat aturan sesuai.'
                 }
               />
               <div className="overflow-x-auto">
@@ -696,7 +714,7 @@ export default function AdminCalculationWorkspacePage() {
                     <tr className="border-b border-[#DCE6DF] text-[11px] font-bold tracking-[0.6px] text-[#26352B] uppercase">
                       <th className="px-3 py-2">Kode</th>
                       <th className="px-3 py-2">Nama Gejala</th>
-                      <th className="px-3 py-2 text-right">CF User</th>
+                      <th className="px-3 py-2 text-right">Nilai CF Pengguna</th>
                       <th className="px-3 py-2">Status</th>
                     </tr>
                   </thead>
@@ -727,21 +745,21 @@ export default function AdminCalculationWorkspacePage() {
               </div>
             </StageAccordion>
 
-            {/* TAHAP 2: RULE MATCHING */}
+            {/* TAHAP 2: PENCOCOKAN ATURAN */}
             <StageAccordion
               num="02"
-              title="Rule Matching"
-              summary={`${trace.stage2RuleMatching.filter((r) => r.matched).length} cocok dari ${trace.stage2RuleMatching.length} aturan`}
+              title="Pencocokan Aturan"
+              summary={`${trace.stage2RuleMatching.filter((r) => r.matched).length} aturan sesuai dari ${trace.stage2RuleMatching.length} aturan`}
               isOpen={openStages.stage2}
               onToggle={() => toggleStage('stage2')}
             >
               <StageSpecBlock
-                objective="Mencocokkan evidence aktif dengan seluruh aturan CF dalam basis pengetahuan."
-                input={`${result.totalGejalaAktif} gejala aktif dibandingkan terhadap ${trace.stage2RuleMatching.length} aturan (${executed.versionCode}).`}
-                formula="IF CF_user(G_i) > 0 THEN Rule R(P_k, G_i) = MATCHED"
-                substitution={`Cocok = ${trace.stage2RuleMatching.filter((r) => r.matched).length}; Tidak cocok = ${trace.stage2RuleMatching.filter((r) => !r.matched).length}`}
-                output={`${trace.stage2RuleMatching.filter((r) => r.matched).length} aturan aktif masuk ke Tahap 03`}
-                interpretation="Aturan yang tidak cocok tidak memengaruhi perhitungan CF."
+                objective="Mencocokkan gejala aktif dengan seluruh aturan dalam Basis Pengetahuan."
+                input={`${result.totalGejalaAktif} gejala aktif dibandingkan terhadap ${trace.stage2RuleMatching.length} aturan.`}
+                formula="IF CF_user(G_i) > 0 THEN R(P_k, G_i) = Sesuai"
+                substitution={`Aturan sesuai = ${trace.stage2RuleMatching.filter((r) => r.matched).length}; Tidak sesuai = ${trace.stage2RuleMatching.filter((r) => !r.matched).length}`}
+                output={`${trace.stage2RuleMatching.filter((r) => r.matched).length} aturan sesuai masuk ke Tahap 03`}
+                interpretation="Aturan yang tidak sesuai tidak memengaruhi perhitungan Certainty Factor."
               />
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[#DCE6DF] py-2.5">
@@ -750,13 +768,13 @@ export default function AdminCalculationWorkspacePage() {
                     [
                       [
                         'matched',
-                        `Cocok (${trace.stage2RuleMatching.filter((r) => r.matched).length})`,
+                        `Aturan Sesuai · ${trace.stage2RuleMatching.filter((r) => r.matched).length}`,
                       ],
                       [
                         'unmatched',
-                        `Tidak Cocok (${trace.stage2RuleMatching.filter((r) => !r.matched).length})`,
+                        `Tidak Sesuai · ${trace.stage2RuleMatching.filter((r) => !r.matched).length}`,
                       ],
-                      ['all', `Semua (${trace.stage2RuleMatching.length})`],
+                      ['all', `Semua · ${trace.stage2RuleMatching.length}`],
                     ] as const
                   ).map(([val, label]) => (
                     <button
@@ -804,11 +822,13 @@ export default function AdminCalculationWorkspacePage() {
                   <table className="w-full min-w-[640px] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-[#DCE6DF] text-[11px] font-bold tracking-[0.6px] text-[#26352B] uppercase">
-                        <th className="px-3 py-2">Rule ID</th>
+                        <th className="px-3 py-2">Kode Aturan</th>
                         <th className="px-3 py-2">Hipotesis</th>
                         <th className="px-3 py-2">Gejala</th>
-                        <th className="px-3 py-2 text-right">CF User</th>
-                        <th className="px-3 py-2 text-right">CF Rule</th>
+                        <th className="px-3 py-2 text-right">
+                          Nilai CF Pengguna
+                        </th>
+                        <th className="px-3 py-2 text-right">Nilai CF Pakar</th>
                         <th className="px-3 py-2">Status</th>
                       </tr>
                     </thead>
@@ -858,36 +878,36 @@ export default function AdminCalculationWorkspacePage() {
               )}
             </StageAccordion>
 
-            {/* TAHAP 3: CF EVIDENCE */}
+            {/* TAHAP 3: NILAI CF EVIDENCE */}
             <StageAccordion
               num="03"
-              title="CF Evidence"
-              summary={`${trace.stage3CfEvidence.length} aturan single-premise memperoleh CF(E)`}
+              title="Nilai CF Evidence"
+              summary={`${trace.stage3CfEvidence.length} aturan sesuai memperoleh CF(E)`}
               isOpen={openStages.stage3}
               onToggle={() => toggleStage('stage3')}
             >
               <StageSpecBlock
-                objective="Menetapkan nilai CF Evidence premis untuk setiap aturan yang cocok."
-                input={`${trace.stage3CfEvidence.length} aturan cocok bertipe single-premise.`}
-                formula="Single-Premise: CF(E) = CF_user(G_i)"
+                objective="Menetapkan nilai CF(E) untuk setiap aturan sesuai."
+                input={`${trace.stage3CfEvidence.length} aturan sesuai.`}
+                formula="CF(E) = CF_user(G_i)"
                 substitution={
                   trace.stage3CfEvidence.length > 0
                     ? `Contoh: ${trace.stage3CfEvidence[0].ruleId} → CF(E) = ${trace.stage3CfEvidence[0].cfUser.toFixed(2)}`
-                    : 'Tidak ada aturan cocok'
+                    : 'Tidak ada aturan sesuai'
                 }
-                output={`${trace.stage3CfEvidence.length} nilai CF(E) siap masuk ke Tahap 04`}
-                interpretation="Karena setiap aturan memiliki satu premis gejala, CF(E) sama langsung dengan nilai CF User."
+                output={`${trace.stage3CfEvidence.length} nilai CF(E) diteruskan ke Tahap 04`}
+                interpretation="Setiap aturan memiliki satu gejala premis sehingga CF(E) bernilai sama dengan Nilai CF Pengguna."
               />
               {trace.stage3CfEvidence.length === 0 ? (
                 <p className="py-3 text-center text-xs text-[#526458]">
-                  Tidak ada aturan yang cocok.
+                  Tidak ada aturan sesuai.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[560px] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-[#DCE6DF] text-[11px] font-bold tracking-[0.6px] text-[#26352B] uppercase">
-                        <th className="px-3 py-2">Rule ID</th>
+                        <th className="px-3 py-2">Kode Aturan</th>
                         <th className="px-3 py-2">Gejala</th>
                         <th className="px-3 py-2">Substitusi</th>
                         <th className="px-3 py-2 text-right">CF(E)</th>
@@ -918,18 +938,18 @@ export default function AdminCalculationWorkspacePage() {
               )}
             </StageAccordion>
 
-            {/* TAHAP 4: APPLY RULE CF */}
+            {/* TAHAP 4: PENERAPAN NILAI CF PAKAR */}
             <StageAccordion
               num="04"
-              title="Apply Rule CF"
-              summary={`${trace.stage4ApplyRule.length} perkalian CF(E) × CF(Rule) per hipotesis`}
+              title="Penerapan Nilai CF Pakar"
+              summary={`${trace.stage4ApplyRule.length} perkalian CF(E) × CF_pakar per hipotesis`}
               isOpen={openStages.stage4}
               onToggle={() => toggleStage('stage4')}
             >
               <StageSpecBlock
-                objective="Mengalikan nilai CF Evidence dengan bobot pakar (CF Rule) pada presisi penuh."
-                input={`${trace.stage4ApplyRule.length} pasangan CF(E) dan CF(Rule).`}
-                formula="CF(H,E) = CF(E) × CF Rule"
+                objective="Mengalikan nilai CF(E) dengan Nilai CF Pakar pada presisi penuh."
+                input={`${trace.stage4ApplyRule.length} pasangan CF(E) dan Nilai CF Pakar.`}
+                formula="CF(H,E) = CF(E) × CF_pakar"
                 substitution={
                   trace.stage4ApplyRule.length > 0
                     ? `${trace.stage4ApplyRule[0].ruleId}: ${trace.stage4ApplyRule[0].cfEvidence.toFixed(2)} × ${trace.stage4ApplyRule[0].cfRule.toFixed(2)} = ${trace.stage4ApplyRule[0].cfHypothesis.toFixed(6)}`
@@ -957,12 +977,12 @@ export default function AdminCalculationWorkspacePage() {
                           {PENYAKIT[pid].nama}
                         </h4>
                         <span className="font-mono text-xs text-[#526458]">
-                          {group.length} aturan cocok
+                          {group.length} aturan sesuai
                         </span>
                       </div>
                       {group.length === 0 ? (
                         <p className="text-xs text-[#526458]">
-                          Tidak ada evidence cocok untuk {pid}.
+                          Tidak ada aturan sesuai untuk {pid}.
                         </p>
                       ) : (
                         <div className="grid gap-2.5 md:grid-cols-2">
@@ -983,7 +1003,7 @@ export default function AdminCalculationWorkspacePage() {
                               </div>
                               <div className="mt-2 space-y-0.5 border-t border-[#DCE6DF] pt-2 font-mono text-[12px]">
                                 <p className="text-[#526458]">
-                                  CF(H,E) = CF(E) × CF Rule
+                                  CF(H,E) = CF(E) × CF_pakar
                                 </p>
                                 <p className="text-[#26352B]">
                                   CF(H,E) = {item.cfEvidence.toFixed(2)} ×{' '}
@@ -1003,10 +1023,10 @@ export default function AdminCalculationWorkspacePage() {
               </div>
             </StageAccordion>
 
-            {/* TAHAP 5: COMBINE CF (FOKUS UTAMA PEMBUKTIAN) */}
+            {/* TAHAP 5: KOMBINASI CF */}
             <StageAccordion
               num="05"
-              title="Combine CF (Pembuktian Utama)"
+              title="Kombinasi CF"
               summary={HYPOTHESIS_ORDER.map(
                 (pid) =>
                   `${pid}: ${trace.stage5CombineByHypothesis[pid].cfFinal.toFixed(4)}`
@@ -1015,15 +1035,15 @@ export default function AdminCalculationWorkspacePage() {
               onToggle={() => toggleStage('stage5')}
             >
               <StageSpecBlock
-                objective="Menggabungkan seluruh CF(H,E) positif secara berurutan dan terpisah untuk setiap hipotesis."
+                objective="Menggabungkan seluruh CF(H,E) secara berurutan dan terpisah untuk setiap hipotesis."
                 input="Kelompok CF(H,E) dari Tahap 04 untuk P01, P02, dan P03."
                 formula="CF_combine = CF_old + CF_new × (1 − CF_old)"
                 substitution={HYPOTHESIS_ORDER.map(
                   (pid) =>
                     `${pid} = ${trace.stage5CombineByHypothesis[pid].cfFinal.toFixed(6)}`
                 ).join(' | ')}
-                output="CF Final independen untuk masing-masing hipotesis"
-                interpretation="Hasil setiap iterasi diteruskan sebagai CF_old pada iterasi berikutnya. Bila hanya ada 1 evidence, tidak diperlukan kombinasi tambahan."
+                output="CF Akhir independen untuk masing-masing hipotesis"
+                interpretation="Hasil setiap iterasi diteruskan sebagai CF_old pada iterasi berikutnya. Bila hanya ada satu aturan sesuai, tidak diperlukan kombinasi tambahan."
               />
 
               <div className="space-y-4">
@@ -1043,7 +1063,7 @@ export default function AdminCalculationWorkspacePage() {
                             {hTrace.nama}
                           </h4>
                           <p className="text-xs text-[#526458]">
-                            Evidence cocok:{' '}
+                            Aturan sesuai:{' '}
                             <strong className="font-mono">
                               {hTrace.matchedRuleCount}
                             </strong>
@@ -1051,7 +1071,7 @@ export default function AdminCalculationWorkspacePage() {
                         </div>
                         <div className="text-right">
                           <span className="block text-[10px] font-bold tracking-[0.5px] text-[#526458] uppercase">
-                            CF Final ({pid})
+                            CF Akhir
                           </span>
                           <span className="font-mono text-base font-bold text-[#064E3B]">
                             {hTrace.cfFinal.toFixed(6)}
@@ -1061,7 +1081,7 @@ export default function AdminCalculationWorkspacePage() {
 
                       {hTrace.matchedRuleCount === 0 && (
                         <p className="mt-2.5 text-xs text-[#526458]">
-                          Tidak ada evidence cocok untuk {pid} → CF Final ={' '}
+                          Tidak ada aturan sesuai untuk {pid} → CF Akhir ={' '}
                           <code className="font-mono font-bold">0.000000</code>.
                         </p>
                       )}
@@ -1069,19 +1089,18 @@ export default function AdminCalculationWorkspacePage() {
                       {hTrace.matchedRuleCount === 1 && (
                         <div className="mt-2.5 rounded border border-[#DCE6DF] bg-white p-3 text-xs">
                           <p className="font-bold text-[#26352B]">
-                            Aturan tunggal: {hTrace.iterations[0].ruleId} (
-                            {hTrace.iterations[0].gejalaId} ·{' '}
+                            Aturan tunggal: {hTrace.iterations[0].ruleId} ·{' '}
+                            {hTrace.iterations[0].gejalaId}{' '}
                             {symptomNameMap.get(hTrace.iterations[0].gejalaId) ??
                               hTrace.iterations[0].gejalaId}
-                            )
                           </p>
                           <p className="mt-1 text-[#526458]">
-                            Hanya terdapat satu evidence yang mendukung {pid},
+                            Hanya terdapat satu aturan yang mendukung {pid},
                             sehingga tidak diperlukan iterasi kombinasi
                             tambahan.
                           </p>
                           <p className="mt-1 font-mono font-bold text-[#064E3B]">
-                            CF Final = CF(H,E) ={' '}
+                            CF Akhir = CF(H,E) ={' '}
                             {hTrace.iterations[0].cfResult.toFixed(6)}
                           </p>
                         </div>
@@ -1160,42 +1179,43 @@ export default function AdminCalculationWorkspacePage() {
               </div>
             </StageAccordion>
 
-            {/* TAHAP 6: CONCLUSION */}
+            {/* TAHAP 6: KESIMPULAN */}
             <StageAccordion
               num="06"
-              title="Conclusion"
+              title="Kesimpulan"
               summary={
                 hasEvidence
-                  ? `${dominant!.nama} (${dominant!.persentase.toFixed(2)}%)`
-                  : 'NO_EVIDENCE (0.00%)'
+                  ? `${dominant!.nama} · ${dominant!.persentase.toFixed(2)}%`
+                  : 'Tidak ada dukungan gejala · 0.00%'
               }
               isOpen={openStages.stage6}
               onToggle={() => toggleStage('stage6')}
             >
               <StageSpecBlock
-                objective="Menetapkan peringkat hipotesis, konversi persentase, kategori, dan kesimpulan skrining awal."
-                input="CF Final P01, P02, P03 dari Tahap 05."
-                formula="Persentase = round(CF_final × 100, 2); K0 ≤ 25%, K1 ≤ 50%, K2 ≤ 75%, K3 > 75%"
+                objective="Menetapkan peringkat hipotesis, konversi tingkat keyakinan, kategori, dan kesimpulan skrining awal."
+                input="CF Akhir P01, P02, P03 dari Tahap 05."
+                formula="Tingkat Keyakinan = round(CF_final × 100, 2); K0 ≤ 25%, K1 ≤ 50%, K2 ≤ 75%, K3 > 75%"
                 substitution={
                   hasEvidence
-                    ? `Tertinggi: ${dominant!.penyakitId} (${dominant!.nama}) = ${dominant!.cfAkhir.toFixed(6)} × 100 = ${dominant!.persentase.toFixed(2)}%`
-                    : 'Seluruh CF Final = 0.000000 → NO_EVIDENCE'
+                    ? `Tertinggi: ${dominant!.penyakitId} ${dominant!.nama} = ${dominant!.cfAkhir.toFixed(6)} × 100 = ${dominant!.persentase.toFixed(2)}%`
+                    : 'Seluruh CF Akhir = 0.000000 → Tidak ada dukungan gejala'
                 }
                 output={
                   hasEvidence
-                    ? `${dominant!.nama} (${dominant!.kategori.id} · ${dominant!.kategori.label})`
-                    : 'NO_EVIDENCE (Tidak ada hipotesis utama)'
+                    ? `${dominant!.nama} · ${dominant!.kategori.label}`
+                    : 'Tidak ada hipotesis utama'
                 }
-                interpretation={trace.stage6Conclusion.summary}
+                interpretation={
+                  hasEvidence
+                    ? `Hipotesis dengan dukungan tertinggi adalah ${dominant!.nama} dengan tingkat keyakinan ${dominant!.persentase.toFixed(2)}%.`
+                    : 'Tidak terdapat dukungan gejala berdasarkan jawaban yang diberikan.'
+                }
               />
 
               <div className="space-y-2.5 rounded border border-[#DCE6DF] bg-[#F4F7F5] p-4">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase">
-                    Grafik Perbandingan Nilai CF Akhir
-                  </span>
-                  <span className="font-mono text-[#526458]">
-                    Versi: {executed.versionCode}
+                    Perbandingan Nilai CF Akhir
                   </span>
                 </div>
                 {conclusionHypotheses.map((h, idx) => (
@@ -1209,7 +1229,7 @@ export default function AdminCalculationWorkspacePage() {
                         {h.nama}
                       </span>
                       <span className="font-mono font-bold">
-                        {h.cfFinal.toFixed(6)} ({h.persentase.toFixed(2)}%)
+                        {h.cfFinal.toFixed(6)} · {h.persentase.toFixed(2)}%
                       </span>
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded bg-[#DCE6DF]">
@@ -1231,10 +1251,12 @@ export default function AdminCalculationWorkspacePage() {
                     <tr className="border-b border-[#DCE6DF] text-[11px] font-bold tracking-[0.6px] text-[#26352B] uppercase">
                       <th className="px-3 py-2">Peringkat</th>
                       <th className="px-3 py-2">Hipotesis</th>
-                      <th className="px-3 py-2 text-right">Aturan Cocok</th>
-                      <th className="px-3 py-2 text-right">CF Final</th>
-                      <th className="px-3 py-2 text-right">Persentase</th>
-                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2 text-right">Aturan Sesuai</th>
+                      <th className="px-3 py-2 text-right">CF Akhir</th>
+                      <th className="px-3 py-2 text-right">
+                        Tingkat Keyakinan
+                      </th>
+                      <th className="px-3 py-2">Kategori</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#DCE6DF] text-[13px]">
@@ -1267,8 +1289,8 @@ export default function AdminCalculationWorkspacePage() {
                         </td>
                         <td className="px-3 py-2 text-xs">
                           {hasEvidence
-                            ? `${h.kategoriId} · ${h.kategoriLabel}`
-                            : 'NO_EVIDENCE'}
+                            ? h.kategoriLabel
+                            : 'Tidak Ada Dukungan'}
                         </td>
                       </tr>
                     ))}
@@ -1354,7 +1376,7 @@ function StageSpecBlock({
       <dt className="font-bold text-[#26352B]">Tujuan</dt>
       <dd className="text-[#526458]">{objective}</dd>
 
-      <dt className="font-bold text-[#26352B]">Input</dt>
+      <dt className="font-bold text-[#26352B]">Masukan</dt>
       <dd className="text-[#526458]">{input}</dd>
 
       <dt className="font-bold text-[#26352B]">Rumus</dt>
@@ -1370,7 +1392,7 @@ function StageSpecBlock({
       <dt className="font-bold text-[#26352B]">Hasil</dt>
       <dd className="font-semibold text-[#064E3B]">{output}</dd>
 
-      <dt className="font-bold text-[#26352B]">Interpretasi</dt>
+      <dt className="font-bold text-[#26352B]">Keterangan</dt>
       <dd className="text-[#526458]">{interpretation}</dd>
     </dl>
   );

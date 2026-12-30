@@ -3,28 +3,28 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import IntroSection from "./IntroSection";
 
-type Faq = { id: string; category: "Umum" | "Diagnosa" | "Privasi"; question: string; answer: string };
+type Faq = { id: string; category: "Umum" | "Konsultasi" | "Privasi"; question: string; answer: string };
 
 const faqs: Faq[] = [
-  { id: "apa-itu-sistem", category: "Umum", question: "Apa itu Sistem Pakar Diagnosa Gangguan Kesehatan Mental?",
-    answer: "Sistem ini membantu memberikan gambaran awal indikasi Depresi, Kecemasan (Anxiety), dan Stres berdasarkan gejala yang kamu pilih. Hasilnya bersifat edukatif dan tidak menggantikan penilaian tenaga profesional." },
+  { id: "apa-itu-sistem", category: "Umum", question: "Apa itu MindCare?",
+    answer: "MindCare adalah sistem pakar skrining awal yang membantu memberikan gambaran indikasi Depresi, Kecemasan, dan Stres berdasarkan gejala yang kamu pilih. Hasilnya bersifat edukatif dan tidak menggantikan penilaian tenaga profesional." },
   { id: "pengganti-psikolog", category: "Umum", question: "Apakah sistem ini bisa menggantikan psikolog atau psikiater?",
-    answer: "Tidak. Sistem ini hanya sarana deteksi dini dan edukasi. Untuk diagnosis dan penanganan yang tepat, tetap konsultasikan kondisimu dengan psikolog, psikiater, atau tenaga kesehatan mental profesional." },
-  { id: "metode-cf", category: "Diagnosa", question: "Apa itu metode Certainty Factor (CF)?",
-    answer: "Certainty Factor adalah metode yang menghitung tingkat keyakinan berdasarkan gejala yang kamu alami. Setiap gejala memiliki bobot, lalu bobot tersebut digabungkan menjadi persentase keyakinan untuk setiap kondisi." },
-  { id: "lama-diagnosa", category: "Diagnosa", question: "Berapa lama proses diagnosa berlangsung?",
-    answer: "Biasanya hanya sekitar 3 sampai 5 menit, tergantung jumlah gejala yang harus kamu jawab. Tidak ada jawaban benar atau salah, jawab sesuai yang kamu rasakan." },
-  { id: "arti-hasil", category: "Diagnosa", question: "Bagaimana cara membaca hasil diagnosa?",
-    answer: "Hasil menampilkan persentase keyakinan untuk Depresi, Kecemasan, dan Stres. Semakin tinggi persentasenya, semakin besar kemungkinan gejalamu sesuai dengan kondisi tersebut. Angka ini bukan diagnosis medis." },
-  { id: "hasil-tinggi", category: "Diagnosa", question: "Apa yang harus dilakukan jika hasilnya tinggi?",
-    answer: "Tetap tenang. Hasil tinggi bukan vonis. Sebaiknya ceritakan kondisimu kepada orang yang kamu percaya dan buat janji dengan tenaga profesional kesehatan mental untuk pemeriksaan lebih lanjut." },
+    answer: "Tidak. Sistem ini hanya sarana skrining awal dan edukasi. Untuk diagnosis dan penanganan yang tepat, tetap konsultasikan kondisimu dengan psikolog, psikiater, atau tenaga kesehatan mental profesional." },
+  { id: "metode-cf", category: "Konsultasi", question: "Apa itu Metode Certainty Factor?",
+    answer: "Certainty Factor adalah metode yang menghitung tingkat keyakinan berdasarkan gejala yang kamu alami. Setiap gejala memiliki bobot, lalu bobot tersebut digabungkan menjadi tingkat keyakinan untuk setiap kondisi." },
+  { id: "lama-diagnosa", category: "Konsultasi", question: "Berapa lama proses konsultasi berlangsung?",
+    answer: "Biasanya hanya sekitar 3 sampai 5 menit, tergantung jumlah gejala yang kamu jawab. Tidak ada jawaban benar atau salah, jawab sesuai kondisi yang kamu rasakan." },
+  { id: "arti-hasil", category: "Konsultasi", question: "Bagaimana cara membaca hasil skrining?",
+    answer: "Hasil menampilkan tingkat keyakinan untuk Depresi, Kecemasan, dan Stres. Semakin tinggi nilainya, semakin kuat dukungan gejala terhadap kondisi tersebut. Angka ini merupakan hasil skrining awal, bukan diagnosis medis." },
+  { id: "hasil-tinggi", category: "Konsultasi", question: "Apa yang harus dilakukan jika hasilnya tinggi?",
+    answer: "Tetap tenang. Hasil tinggi bukan diagnosis akhir. Sebaiknya ceritakan kondisimu kepada orang yang kamu percaya dan buat janji dengan tenaga profesional kesehatan mental untuk pemeriksaan lebih lanjut." },
   { id: "data-disimpan", category: "Privasi", question: "Apakah jawaban saya disimpan?",
-    answer: "Hasil diagnosa (nama inisial, usia, jenis kelamin, dan hasil perhitungan) disimpan secara anonim sebagai riwayat dan bukti pengujian sistem. Gunakan nama inisial, bukan nama lengkap." },
+    answer: "Hasil skrining berupa nama inisial, usia, jenis kelamin, dan hasil perhitungan disimpan secara anonim sebagai riwayat konsultasi. Gunakan nama inisial, bukan nama lengkap." },
   { id: "wajib-akun", category: "Privasi", question: "Apakah saya perlu membuat akun untuk menggunakan sistem ini?",
     answer: "Tidak perlu. Kamu bisa langsung mengisi biodata dan kuesioner tanpa membuat akun atau login." },
 ];
 
-const categories = ["Semua", "Umum", "Diagnosa", "Privasi"] as const;
+const categories = ["Semua", "Umum", "Konsultasi", "Privasi"] as const;
 type Category = (typeof categories)[number];
 
 export default function FAQSection() {
@@ -42,7 +42,7 @@ export default function FAQSection() {
         <div className="mx-auto mt-16 max-w-3xl sm:mt-20">
           <h2 className="text-center text-[1.7rem] font-extrabold sm:text-4xl">Pertanyaan yang Sering Diajukan</h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-7 text-[#526458]">
-            Temukan jawaban seputar cara kerja sistem, proses diagnosa, dan penggunaan data kamu.
+            Temukan jawaban seputar cara kerja sistem, proses konsultasi, dan penggunaan data kamu.
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Kategori FAQ">

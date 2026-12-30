@@ -616,21 +616,11 @@ export default function ConsultationPage() {
           </div>
         </div>
 
-        {/* Status Sumber Basis Pengetahuan (Eksplisit, Tanpa Fallback Diam-Diam) */}
-        {knowledgeState.status === 'ready' && (
+        {/* Indikator Mode Pengujian (hanya tampil bila menggunakan data fixture) */}
+        {knowledgeState.status === 'ready' && knowledgeState.source === 'fixture' && (
           <div className="mb-4 flex justify-center print:hidden">
-            <span
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold ${
-                knowledgeState.source === 'fixture'
-                  ? 'border-amber-300 bg-amber-50 text-amber-900'
-                  : 'border-[#26352B]/15 bg-[#FFFFFF]/90 text-[#26352B]'
-              }`}
-            >
-              <span>
-                {knowledgeState.source === 'fixture'
-                  ? 'Mode Fixture Lokal (Non-DB)'
-                  : `Basis Pengetahuan Aktif: ${knowledgeState.versionCode}`}
-              </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900">
+              Mode Pengujian
             </span>
           </div>
         )}
@@ -647,11 +637,11 @@ export default function ConsultationPage() {
         {/* Loading / Error State Basis Pengetahuan */}
         {knowledgeState.status === 'loading' && (
           <section
-            aria-label="Memuat Basis Pengetahuan"
+            aria-label="Memuat Pertanyaan Konsultasi"
             className="rounded-3xl border border-[#26352B]/12 bg-[#FFFFFF] p-8 text-center shadow-sm"
           >
             <p className="text-sm font-bold text-[#26352B]">
-              Memuat master gejala dan basis pengetahuan aktif dari database…
+              Memuat pertanyaan konsultasi…
             </p>
             <p className="mt-1 text-xs text-[#657269]">
               Mohon tunggu sebentar.
@@ -662,18 +652,18 @@ export default function ConsultationPage() {
         {knowledgeState.status === 'error' && (
           <section
             role="alert"
-            aria-label="Kesalahan Basis Pengetahuan"
+            aria-label="Kesalahan Memuat Data Konsultasi"
             className="rounded-3xl border border-rose-200 bg-[#FFFFFF] p-6 text-center shadow-sm sm:p-8"
           >
             <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-800">
               {knowledgeState.errorCode === 'KNOWLEDGE_INVALID'
-                ? 'Basis Pengetahuan Tidak Valid / Kosong'
-                : 'Database Tidak Tersedia'}
+                ? 'Data Konsultasi Belum Siap'
+                : 'Layanan Tidak Tersedia'}
             </span>
             <h2 className="mt-3 text-lg font-extrabold text-[#26352B]">
               {knowledgeState.errorCode === 'KNOWLEDGE_INVALID'
-                ? 'Basis Pengetahuan Aktif Belum Siap'
-                : 'Gagal Menghubungi Database MindCare'}
+                ? 'Basis Pengetahuan Belum Siap'
+                : 'Tidak Dapat Memuat Data Konsultasi'}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#526458] sm:text-sm">
               {knowledgeState.errorMessage}

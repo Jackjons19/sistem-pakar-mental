@@ -3,8 +3,8 @@ import { Calculator, ClipboardList, FileText, ListChecks } from "lucide-react";
 const steps = [
   { icon: ClipboardList, title: "Isi Biodata", text: "Masukkan nama inisial, usia, dan jenis kelamin sebagai data awal." },
   { icon: ListChecks, title: "Jawab Gejala", text: "Pilih seberapa sering kamu mengalami setiap gejala, satu per satu." },
-  { icon: Calculator, title: "Dihitung dengan CF", text: "Sistem menghitung tingkat keyakinan memakai metode Certainty Factor." },
-  { icon: FileText, title: "Lihat Hasil", text: "Dapatkan gambaran awal beserta saran penanganan yang sesuai." },
+  { icon: Calculator, title: "Analisis Certainty Factor", text: "Sistem menghitung tingkat keyakinan memakai Metode Certainty Factor." },
+  { icon: FileText, title: "Lihat Hasil Skrining", text: "Dapatkan gambaran awal beserta saran penanganan yang sesuai." },
 ];
 
 export default function IntroSection() {

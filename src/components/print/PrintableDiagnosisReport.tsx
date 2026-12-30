@@ -66,7 +66,7 @@ export function PrintableDiagnosisReport({
             Laporan Hasil Skrining Mandiri
           </h1>
           <p className="mt-0.5 text-xs text-[#526458]">
-            Metode Inferensi: Certainty Factor (Shortliffe &amp; Buchanan)
+            Metode Certainty Factor
           </p>
         </div>
 
@@ -112,17 +112,17 @@ export function PrintableDiagnosisReport({
           <div>
             <p className="text-[11px] font-bold tracking-wide text-[#526458] uppercase">
               {!hasEvidence
-                ? 'Status Evidence Skrining'
+                ? 'Status Hasil Skrining'
                 : hasil.isSehat
-                  ? 'Status Kondisi Mental'
-                  : 'Indikasi Gangguan Dominan'}
+                  ? 'Status Hasil Skrining'
+                  : 'Hipotesis dengan Dukungan Tertinggi'}
             </p>
             <p className="mt-0.5 text-lg font-extrabold text-[#26352B]">
               {!hasEvidence
-                ? 'Tidak Ada Evidence Pendukung (Tidak Ada Hipotesis Utama)'
+                ? 'Tidak Terdapat Dukungan Gejala'
                 : hasil.isSehat
-                  ? `Indikasi Rendah (${dominantKategori.id})`
-                  : `${dominant.nama} — ${dominantKategori.label} (${dominantKategori.id})`}
+                  ? 'Indikasi Rendah'
+                  : `${dominant.nama} — ${dominantKategori.label}`}
             </p>
           </div>
           <div className="text-right">
@@ -142,7 +142,7 @@ export function PrintableDiagnosisReport({
       {/* Skor Persentase 3 Kondisi */}
       <section className="mt-4 break-inside-avoid">
         <h2 className="mb-2 text-xs font-extrabold tracking-wide text-[#26352B] uppercase">
-          Perbandingan 3 Kondisi (Certainty Factor)
+          Perbandingan Tingkat Keyakinan
         </h2>
         <table className="w-full border-collapse border border-[#26352B]/20 text-xs">
           <thead>
@@ -180,7 +180,7 @@ export function PrintableDiagnosisReport({
                     {item.nama}
                   </td>
                   <td className="border border-[#26352B]/20 px-3 py-2">
-                    {item.kategori.id} ({item.kategori.label})
+                    {hasEvidence ? item.kategori.label : 'Tidak Ada Dukungan'}
                   </td>
                   <td className="border border-[#26352B]/20 px-3 py-2 text-right font-mono">
                     {item.cfAkhir.toFixed(4)}
@@ -198,12 +198,11 @@ export function PrintableDiagnosisReport({
       {/* Rincian Gejala Aktif */}
       <section className="mt-4">
         <h2 className="mb-2 text-xs font-extrabold tracking-wide text-[#26352B] uppercase">
-          Rincian Gejala Aktif yang Dilaporkan ({activeSymptoms.length})
+          Rincian Gejala Aktif
         </h2>
         {activeSymptoms.length === 0 ? (
           <p className="rounded-lg border border-[#26352B]/15 px-3 py-2.5 text-xs text-[#526458]">
-            Tidak ada gejala yang dirasakan (seluruh {gejalaList.length}{' '}
-            pertanyaan dijawab Tidak Pernah / 0).
+            Tidak terdapat dukungan gejala berdasarkan jawaban yang diberikan.
           </p>
         ) : (
           <table className="w-full border-collapse border border-[#26352B]/20 text-xs">
@@ -219,7 +218,7 @@ export function PrintableDiagnosisReport({
                   Frekuensi
                 </th>
                 <th className="border border-[#26352B]/20 px-3 py-1.5 text-right font-bold">
-                  Bobot User
+                  Nilai CF Pengguna
                 </th>
               </tr>
             </thead>
@@ -249,8 +248,8 @@ export function PrintableDiagnosisReport({
       <section className="mt-4 break-inside-avoid rounded-xl border border-[#26352B]/20 p-3.5">
         <h2 className="mb-2 text-xs font-extrabold tracking-wide text-[#26352B] uppercase">
           {!hasEvidence
-            ? 'Catatan Skrining (Tidak Ada Evidence Pendukung)'
-            : `Saran Penanganan (${dominantKategori.id} · ${dominantKategori.label})`}
+            ? 'Catatan Skrining'
+            : `Rekomendasi dan Saran · ${dominantKategori.label}`}
         </h2>
         {hasEvidence && dominantKategori.id === 'K3' && (
           <p className="mb-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900">

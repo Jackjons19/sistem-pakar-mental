@@ -25,7 +25,7 @@ export function QuestionnaireStepper({
   onBackToBiodata,
   onFinish,
   firstStepBackLabel = 'Biodata',
-  finishLabel = 'Lihat Hasil Diagnosa ✓',
+  finishLabel = 'Lihat Hasil Skrining ✓',
 }: QuestionnaireStepperProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const autoNextTimerRef = useRef<number | null>(null);

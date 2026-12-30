@@ -45,7 +45,7 @@ export function CFGaugeBar({
           </span>
           {isDominant && persentase > 0 && (
             <span className="rounded-full bg-[#26352B] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#FFFFFF] uppercase">
-              Dominan
+              Tertinggi
             </span>
           )}
         </div>
@@ -59,7 +59,7 @@ export function CFGaugeBar({
               borderColor: severity.border,
             }}
           >
-            {kategori} · {namaKategori}
+            {namaKategori}
           </span>
           <span className="min-w-[3.5rem] text-right text-sm font-extrabold text-[#26352B] sm:text-base">
             {persentase.toFixed(1)}%

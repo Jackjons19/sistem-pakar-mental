@@ -131,20 +131,20 @@ export default function AdminDashboardPage() {
         <div className="rounded-[6px] bg-white p-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              Hipotesis / Kondisi
+              Data Kondisi
             </span>
             <Brain className="h-4 w-4 text-[#064E3B]" />
           </div>
           <p className="mt-2 font-mono text-3xl font-bold text-[#26352B]">
             {data.conditionCount}
           </p>
-          <p className="mt-1 text-xs text-[#526458]">Kode: P01, P02, P03</p>
+          <p className="mt-1 text-xs text-[#526458]">Depresi, Kecemasan, Stres</p>
         </div>
 
         <div className="rounded-[6px] bg-white p-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              Master Gejala
+              Data Gejala
             </span>
             <ListChecks className="h-4 w-4 text-[#064E3B]" />
           </div>
@@ -152,39 +152,34 @@ export default function AdminDashboardPage() {
             {data.symptomCount}
           </p>
           <p className="mt-1 text-xs text-[#526458]">
-            Skala CF User: {data.scaleCount} tingkat
+            Skala Jawaban: {data.scaleCount} tingkat
           </p>
         </div>
 
         <div className="rounded-[6px] bg-white p-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              Aturan CF Aktif
+              Basis Pengetahuan
             </span>
             <Grid3X3 className="h-4 w-4 text-[#064E3B]" />
           </div>
           <p className="mt-2 font-mono text-3xl font-bold text-[#26352B]">
             {data.activeRuleCount}
           </p>
-          <p className="mt-1 text-xs text-[#526458]">
-            Versi:{' '}
-            <strong className="font-mono text-[#26352B]">
-              {data.activeVersion?.version_code ?? '—'}
-            </strong>
-          </p>
+          <p className="mt-1 text-xs text-[#526458]">Aturan aktif pada sistem</p>
         </div>
 
         <div className="rounded-[6px] bg-white p-4">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              Versi Draft
+              Draft Perubahan
             </span>
             <Calculator className="h-4 w-4 text-[#064E3B]" />
           </div>
           <p className="mt-2 font-mono text-3xl font-bold text-[#26352B]">
             {data.draftCount}
           </p>
-          <p className="mt-1 text-xs text-[#526458]">Aktivasi eksplisit</p>
+          <p className="mt-1 text-xs text-[#526458]">Menunggu aktivasi</p>
         </div>
       </div>
 
@@ -192,7 +187,7 @@ export default function AdminDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="rounded-[6px] bg-white p-4 lg:col-span-2">
           <h2 className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-            Status Basis Pengetahuan &amp; Privasi
+            Ringkasan Sistem
           </h2>
           <div className="mt-3 flex items-start gap-3">
             {isIntegrityOk ? (
@@ -207,17 +202,14 @@ export default function AdminDashboardPage() {
                   : 'Basis pengetahuan memerlukan pemeriksaan.'}
               </p>
               <p>
-                Model inferensi: <strong>Single-Premise CF Positif</strong>{' '}
-                (enam tahapan Certainty Factor). Referensi versi aktif:{' '}
-                <strong>
-                  {data.activeVersion?.source_reference ?? 'Tidak tersedia'}
-                </strong>
-                .
+                Sistem menggunakan <strong>Metode Certainty Factor</strong>{' '}
+                dengan enam tahapan perhitungan untuk menghasilkan tingkat
+                keyakinan pada tiga kondisi kesehatan mental.
               </p>
               <p className="text-xs text-[#526458]">
-                Panel admin tidak menampilkan riwayat konsultasi pribadi
-                mahasiswa. MindCare berfungsi sebagai alat bantu skrining awal,
-                bukan diagnosis klinis.
+                Panel administrator tidak menampilkan riwayat konsultasi pribadi
+                pengguna. MindCare merupakan sistem skrining awal dan bukan
+                pengganti diagnosis profesional.
               </p>
             </div>
           </div>
@@ -231,14 +223,14 @@ export default function AdminDashboardPage() {
             to="/admin/basis-pengetahuan"
             className="flex items-center justify-between rounded border border-[#DCE6DF] p-3 text-xs font-semibold text-[#26352B] transition hover:border-[#064E3B] hover:bg-[#F4F7F5]"
           >
-            <span>Matriks &amp; Versi Basis Pengetahuan</span>
+            <span>Kelola Basis Pengetahuan</span>
             <ArrowRight className="h-4 w-4 text-[#064E3B]" />
           </Link>
           <Link
             to="/admin/simulasi-cf"
             className="flex items-center justify-between rounded border border-[#DCE6DF] p-3 text-xs font-semibold text-[#26352B] transition hover:border-[#064E3B] hover:bg-[#F4F7F5]"
           >
-            <span>Buka Simulasi Konsultasi</span>
+            <span>Simulasi Konsultasi</span>
             <ArrowRight className="h-4 w-4 text-[#064E3B]" />
           </Link>
         </section>

@@ -80,7 +80,7 @@ export default function AdminSymptomsPage() {
         prev.map((row) => (row.id === updated.id ? updated : row))
       );
       setEditingItem(null);
-      setStatusMsg(`Metadata gejala ${updated.id} berhasil diperbarui.`);
+      setStatusMsg(`Data gejala ${updated.id} berhasil diperbarui.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan gejala.');
     } finally {
@@ -92,23 +92,19 @@ export default function AdminSymptomsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-[28px] leading-tight font-bold tracking-tight text-[#26352B]">
-          Gejala &amp; Skala Jawaban
+          Data Gejala
         </h1>
         <p className="mt-1 text-[13px] text-[#526458]">
-          21 gejala tetap (<code>G01–G21</code>) beserta skala CF User
-          read-only.
+          Daftar 21 gejala konsultasi beserta skala jawaban pengguna.
         </p>
       </div>
 
-      {/* Card Skala Jawaban Existing (Read-Only) */}
+      {/* Card Skala Jawaban Existing */}
       <section className="rounded-[6px] bg-white p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-            Skala Jawaban Pengguna (CF User · Read-Only)
+            Skala Jawaban
           </h2>
-          <span className="rounded bg-[#ECF3EE] px-2 py-0.5 text-[11px] font-semibold text-[#064E3B]">
-            Terkunci
-          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] border-collapse text-left">
@@ -116,7 +112,7 @@ export default function AdminSymptomsPage() {
               <tr className="border-b border-[#DCE6DF] text-[11px] font-bold tracking-[0.6px] text-[#26352B] uppercase">
                 <th className="px-3 py-2">Urutan</th>
                 <th className="px-3 py-2">Label</th>
-                <th className="px-3 py-2 text-right">Nilai CF User</th>
+                <th className="px-3 py-2 text-right">Nilai CF Pengguna</th>
                 <th className="px-3 py-2">Keterangan</th>
               </tr>
             </thead>
@@ -162,7 +158,7 @@ export default function AdminSymptomsPage() {
       <section className="rounded-[6px] bg-white p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-            Daftar Gejala ({filtered.length} / {symptoms.length})
+            Daftar Gejala · {filtered.length} dari {symptoms.length}
           </h2>
           <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8A9A90]" />
