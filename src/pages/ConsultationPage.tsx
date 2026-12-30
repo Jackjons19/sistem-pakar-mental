@@ -35,12 +35,17 @@ async function saveDiagnosisHistory(
     nama_pengguna: biodata.namaInisial.trim() || 'Anonim',
     usia: typeof biodata.usia === 'number' ? biodata.usia : 0,
     jenis_kelamin: biodata.jenisKelamin || '-',
-    penyakit_tertinggi: hasil.isSehat ? 'Sehat / Normal' : top.nama,
-    nilai_cf_tertinggi: top.cfAkhir,
-    persentase_cf: top.persentase,
+    penyakit_tertinggi: !hasil.hasSupportingEvidence || !top
+      ? 'Tidak Ada Evidence Pendukung'
+      : hasil.isSehat
+        ? 'Sehat / Normal'
+        : top.nama,
+    nilai_cf_tertinggi: top?.cfAkhir ?? 0,
+    persentase_cf: top?.persentase ?? 0,
     detail_perhitungan: {
+      hasSupportingEvidence: hasil.hasSupportingEvidence,
       isSehat: hasil.isSehat,
-      penyakitUtama: top.nama,
+      penyakitUtama: top?.nama ?? null,
       semuaHasil: hasil.semuaHasil,
       jawaban,
     },

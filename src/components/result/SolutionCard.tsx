@@ -15,6 +15,7 @@ interface SolutionCardProps {
   persentase: number;
   solusi: readonly string[];
   isSehat: boolean;
+  hasSupportingEvidence?: boolean;
 }
 
 export function SolutionCard({
@@ -24,12 +25,25 @@ export function SolutionCard({
   persentase,
   solusi,
   isSehat,
+  hasSupportingEvidence = true,
 }: SolutionCardProps) {
   const isEmergency = kategori === 'K3';
   const isModerate = kategori === 'K2';
   const isMild = kategori === 'K1';
 
   const headerConfig = (() => {
+    if (!hasSupportingEvidence) {
+      return {
+        badge: 'Tidak Ada Evidence Pendukung · CF = 0%',
+        title: 'Tidak Ditemukan Evidence Gejala Aktif',
+        subtitle:
+          'Seluruh gejala dijawab Tidak Pernah (CF User = 0), sehingga tidak ada hipotesis utama yang disimpulkan. Hasil ini bukan jaminan kondisi pasti sehat secara klinis.',
+        cardClass: 'border-[#26352B]/15 bg-[#FFFFFF]',
+        bannerClass: 'border-[#26352B]/15 bg-[#E5F3E8]/80 text-[#26352B]',
+        iconBg: 'bg-[#526458] text-white',
+        Icon: ShieldCheck,
+      };
+    }
     if (isEmergency) {
       return {
         badge: 'Peringatan Darurat Klinis · Kategori Berat (K3)',

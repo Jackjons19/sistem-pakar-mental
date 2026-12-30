@@ -1,6 +1,6 @@
 import { CheckCircle2, Printer, RotateCcw, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
-import type { HasilDiagnosis } from '../../lib/certaintyFactor';
+import { KATEGORI, type HasilDiagnosis } from '../../lib/certaintyFactor';
 import type { BiodataUser } from '../consultation/BiodataForm';
 import type { GejalaItem } from '../consultation/QuestionnaireStepper';
 import { PrintableDiagnosisReport } from '../print/PrintableDiagnosisReport';
@@ -29,8 +29,13 @@ export function ResultView({
   onReset,
 }: ResultViewProps) {
   const dominant = hasil.penyakitUtama;
-  const dominantTheme = DISORDER_THEME[dominant.penyakitId];
-  const dominantSeverity = SEVERITY_STYLE[dominant.kategori.id];
+  const hasEvidence = hasil.hasSupportingEvidence && dominant !== null;
+  const dominantTheme = dominant ? DISORDER_THEME[dominant.penyakitId] : null;
+  const dominantKategori = dominant ? dominant.kategori : KATEGORI.K0;
+  const dominantSeverity = SEVERITY_STYLE[dominantKategori.id];
+  const dominantPersentase = dominant?.persentase ?? 0;
+  const dominantCfAkhir = dominant?.cfAkhir ?? 0;
+  const dominantSolusi = dominant?.solusi ?? KATEGORI.K0.rekomendasi;
 
   const gejalaMap: Record<string, string> = {};
   for (const item of gejalaList) {
@@ -76,12 +81,14 @@ export function ResultView({
               <div
                 className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[#FFFFFF] shadow-md"
                 style={{
-                  backgroundColor: hasil.isSehat
-                    ? '#064E3B'
-                    : dominantTheme.color,
+                  backgroundColor: !hasEvidence
+                    ? '#526458'
+                    : hasil.isSehat
+                      ? '#064E3B'
+                      : (dominantTheme?.color ?? '#064E3B'),
                 }}
               >
-                {hasil.isSehat ? (
+                {!hasEvidence || hasil.isSehat ? (
                   <ShieldCheck className="h-7 w-7" />
                 ) : (
                   <CheckCircle2 className="h-7 w-7" />
@@ -97,36 +104,44 @@ export function ResultView({
                     borderColor: dominantSeverity.border,
                   }}
                 >
-                  {hasil.isSehat
-                    ? `${dominant.kategori.id} · ${dominant.kategori.label}`
-                    : `Indikasi Dominan · ${dominant.kategori.id} (${dominant.kategori.label})`}
+                  {!hasEvidence
+                    ? 'Tidak Ada Evidence Pendukung'
+                    : hasil.isSehat
+                      ? `${dominantKategori.id} · ${dominantKategori.label}`
+                      : `Indikasi Dominan · ${dominantKategori.id} (${dominantKategori.label})`}
                 </span>
 
                 <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#26352B] sm:text-2xl">
-                  {hasil.isSehat
-                    ? 'Kondisi Mental Sehat / Normal'
-                    : dominant.nama}
+                  {!hasEvidence
+                    ? 'Tidak Ada Evidence Pendukung'
+                    : hasil.isSehat
+                      ? 'Indikasi Rendah (Rentang K0)'
+                      : dominant.nama}
                 </h2>
 
                 <p className="mt-1 text-sm text-[#526458]">
-                  {hasil.isSehat
-                    ? dominant.persentase === 0
-                      ? 'Seluruh 21 gejala dijawab Tidak Pernah. Tidak ditemukan indikasi gangguan signifikan.'
-                      : `Indikasi tertinggi tercatat pada ${dominant.nama} sebesar ${dominant.persentase.toFixed(1)}% (masih dalam batas sehat/normal 0–25%).`
-                    : `Berdasarkan 21 gejala yang kamu isi, indikasi tertinggi mengarah pada ${dominant.nama} dengan tingkat keyakinan ${dominant.persentase.toFixed(1)}%.`}
+                  {!hasEvidence
+                    ? 'Seluruh 21 gejala dijawab Tidak Pernah (CF = 0). Tidak ada hipotesis utama yang dipilih; hasil ini bukan kesimpulan bahwa kondisi pasti sehat secara klinis.'
+                    : hasil.isSehat
+                      ? `Indikasi tertinggi tercatat pada ${dominant.nama} sebesar ${dominantPersentase.toFixed(1)}% (dalam rentang 0–25%).`
+                      : `Berdasarkan 21 gejala yang kamu isi, indikasi tertinggi mengarah pada ${dominant.nama} dengan tingkat keyakinan ${dominantPersentase.toFixed(1)}%.`}
                 </p>
               </div>
             </div>
 
             <div className="flex shrink-0 flex-row items-baseline justify-between rounded-2xl border border-[#26352B]/12 bg-[#E5F3E8]/60 px-5 py-3.5 sm:flex-col sm:items-end">
               <span className="text-[11px] font-bold tracking-wide text-[#526458] uppercase">
-                {hasil.isSehat ? 'Skor Tertinggi' : 'Keyakinan CF'}
+                {!hasEvidence
+                  ? 'Status Evidence'
+                  : hasil.isSehat
+                    ? 'Skor Tertinggi'
+                    : 'Keyakinan CF'}
               </span>
               <span className="text-3xl font-black text-[#26352B]">
-                {dominant.persentase.toFixed(1)}%
+                {dominantPersentase.toFixed(1)}%
               </span>
               <span className="hidden text-[11px] font-mono text-[#657269] sm:block">
-                CF = {dominant.cfAkhir.toFixed(4)}
+                CF = {dominantCfAkhir.toFixed(4)}
               </span>
             </div>
           </div>
@@ -186,7 +201,7 @@ export function ResultView({
                 cfAkhir={item.cfAkhir}
                 kategori={item.kategori.id}
                 namaKategori={item.kategori.label}
-                isDominant={!hasil.isSehat && idx === 0}
+                isDominant={hasEvidence && !hasil.isSehat && idx === 0}
                 delay={idx * 0.12}
               />
             ))}
@@ -195,12 +210,13 @@ export function ResultView({
 
         {/* Kartu Solusi & Peringatan Klinis */}
         <SolutionCard
-          kategori={dominant.kategori.id}
-          namaKategori={dominant.kategori.label}
-          namaPenyakit={dominant.nama}
-          persentase={dominant.persentase}
-          solusi={dominant.solusi}
+          kategori={dominantKategori.id}
+          namaKategori={dominantKategori.label}
+          namaPenyakit={dominant?.nama ?? 'Tidak Ada Hipotesis Utama'}
+          persentase={dominantPersentase}
+          solusi={dominantSolusi}
           isSehat={hasil.isSehat}
+          hasSupportingEvidence={hasEvidence}
         />
 
         {/* Accordion Rincian Perhitungan CF */}

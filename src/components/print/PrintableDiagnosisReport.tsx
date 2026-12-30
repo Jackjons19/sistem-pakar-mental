@@ -1,4 +1,8 @@
-import { GEJALA, type HasilDiagnosis } from '../../lib/certaintyFactor';
+import {
+  GEJALA,
+  KATEGORI,
+  type HasilDiagnosis,
+} from '../../lib/certaintyFactor';
 import type { BiodataUser } from '../consultation/BiodataForm';
 import type { GejalaItem } from '../consultation/QuestionnaireStepper';
 import {
@@ -23,6 +27,11 @@ export function PrintableDiagnosisReport({
   tanggalKonsultasi,
 }: PrintableDiagnosisReportProps) {
   const dominant = hasil.penyakitUtama;
+  const hasEvidence = hasil.hasSupportingEvidence && dominant !== null;
+  const dominantKategori = dominant ? dominant.kategori : KATEGORI.K0;
+  const dominantPersentase = dominant?.persentase ?? 0;
+  const dominantCfAkhir = dominant?.cfAkhir ?? 0;
+  const dominantSolusi = dominant?.solusi ?? KATEGORI.K0.rekomendasi;
 
   const activeSymptoms = gejalaList
     .map((item) => {
@@ -102,14 +111,18 @@ export function PrintableDiagnosisReport({
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold tracking-wide text-[#526458] uppercase">
-              {hasil.isSehat
-                ? 'Status Kondisi Mental'
-                : 'Indikasi Gangguan Dominan'}
+              {!hasEvidence
+                ? 'Status Evidence Skrining'
+                : hasil.isSehat
+                  ? 'Status Kondisi Mental'
+                  : 'Indikasi Gangguan Dominan'}
             </p>
             <p className="mt-0.5 text-lg font-extrabold text-[#26352B]">
-              {hasil.isSehat
-                ? 'Sehat / Normal (K0)'
-                : `${dominant.nama} — ${dominant.kategori.label} (${dominant.kategori.id})`}
+              {!hasEvidence
+                ? 'Tidak Ada Evidence Pendukung (Tidak Ada Hipotesis Utama)'
+                : hasil.isSehat
+                  ? `Indikasi Rendah (${dominantKategori.id})`
+                  : `${dominant.nama} — ${dominantKategori.label} (${dominantKategori.id})`}
             </p>
           </div>
           <div className="text-right">
@@ -117,10 +130,10 @@ export function PrintableDiagnosisReport({
               Tingkat Keyakinan
             </span>
             <span className="text-2xl font-black text-[#26352B]">
-              {dominant.persentase.toFixed(1)}%
+              {dominantPersentase.toFixed(1)}%
             </span>
             <span className="block font-mono text-[10px] text-[#526458]">
-              CF = {dominant.cfAkhir.toFixed(4)}
+              CF = {dominantCfAkhir.toFixed(4)}
             </span>
           </div>
         </div>
@@ -235,9 +248,11 @@ export function PrintableDiagnosisReport({
       {/* Saran Penanganan */}
       <section className="mt-4 break-inside-avoid rounded-xl border border-[#26352B]/20 p-3.5">
         <h2 className="mb-2 text-xs font-extrabold tracking-wide text-[#26352B] uppercase">
-          Saran Penanganan ({dominant.kategori.id} · {dominant.kategori.label})
+          {!hasEvidence
+            ? 'Catatan Skrining (Tidak Ada Evidence Pendukung)'
+            : `Saran Penanganan (${dominantKategori.id} · ${dominantKategori.label})`}
         </h2>
-        {dominant.kategori.id === 'K3' && (
+        {hasEvidence && dominantKategori.id === 'K3' && (
           <p className="mb-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900">
             PERINGATAN DARURAT KLINIS: Segera konsultasikan kondisi ini dengan
             psikiater/psikolog klinis atau hubungi Layanan Konseling SEJIWA 119
@@ -245,7 +260,7 @@ export function PrintableDiagnosisReport({
           </p>
         )}
         <ol className="list-decimal space-y-1 pl-5 text-xs leading-relaxed text-[#26352B]">
-          {dominant.solusi.map((saran) => (
+          {dominantSolusi.map((saran) => (
             <li key={saran}>{saran}</li>
           ))}
         </ol>
