@@ -46,11 +46,10 @@ export function CFBreakdownAccordion({
           </span>
           <div>
             <span className="block text-sm font-extrabold text-[#26352B] sm:text-base">
-              Lihat Rincian Perhitungan
+              Tahapan Perhitungan
             </span>
             <span className="block text-xs text-[#657269]">
-              Transparansi rumus Certainty Factor (CF User, CF Pakar, CF Gejala,
-              dan CF Kombinasi)
+              Rincian perhitungan Metode Certainty Factor untuk setiap kondisi
             </span>
           </div>
         </div>
@@ -82,7 +81,7 @@ export function CFBreakdownAccordion({
                   </code>
                 </p>
                 <p className="mt-1">
-                  <strong className="text-[#26352B]">2. CF Kombinasi:</strong>{' '}
+                  <strong className="text-[#26352B]">2. Kombinasi CF:</strong>{' '}
                   <code className="rounded bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[#26352B]">
                     CF_combine = CF_lama + CF_gejala × (1 − CF_lama)
                   </code>
@@ -127,12 +126,12 @@ export function CFBreakdownAccordion({
               {/* Tabel Rincian Langkah CF */}
               {selectedDiagnosis.langkahPerhitungan.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#26352B]/20 bg-[#E5F3E8]/35 p-5 text-center text-sm text-[#526458]">
-                  Tidak ada gejala aktif untuk{' '}
+                  Tidak terdapat dukungan gejala aktif untuk{' '}
                   <strong className="text-[#26352B]">
                     {selectedDiagnosis.nama}
                   </strong>{' '}
-                  (semua gejala terkait dijawab <em>Tidak Pernah / 0</em>),
-                  sehingga nilai <strong>CF Kombinasi Akhir = 0.0000 (0%)</strong>.
+                  berdasarkan jawaban yang diberikan, sehingga nilai{' '}
+                  <strong>Kombinasi CF Akhir = 0.0000</strong>.
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-[#26352B]/12">
@@ -141,16 +140,16 @@ export function CFBreakdownAccordion({
                       <tr className="border-b border-[#26352B]/12 bg-[#E5F3E8]/70 text-[#26352B]">
                         <th className="px-3.5 py-3 font-extrabold">Gejala</th>
                         <th className="px-3 py-3 text-right font-extrabold">
-                          CF User
+                          Nilai CF Pengguna
                         </th>
                         <th className="px-3 py-3 text-right font-extrabold">
-                          CF Pakar
+                          Nilai CF Pakar
                         </th>
                         <th className="px-3 py-3 text-right font-extrabold">
                           CF Gejala
                         </th>
                         <th className="px-3.5 py-3 text-right font-extrabold">
-                          CF Kombinasi
+                          Kombinasi CF
                         </th>
                       </tr>
                     </thead>
@@ -202,7 +201,7 @@ export function CFBreakdownAccordion({
                     <tfoot>
                       <tr className="border-t-2 border-[#26352B]/15 bg-[#E5F3E8]/60 font-bold text-[#26352B]">
                         <td colSpan={4} className="px-3.5 py-3 text-right">
-                          CF Kombinasi Akhir ({selectedDiagnosis.nama})
+                          Kombinasi CF Akhir — {selectedDiagnosis.nama}
                         </td>
                         <td className="px-3.5 py-3 text-right font-mono text-sm font-extrabold text-[#064E3B]">
                           {selectedDiagnosis.cfAkhir.toFixed(4)} (

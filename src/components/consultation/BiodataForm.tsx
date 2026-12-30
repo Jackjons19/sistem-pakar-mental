@@ -181,7 +181,7 @@ export function BiodataForm({ initialData, onNext }: BiodataFormProps) {
             />
             {formData.usia !== '' && !usiaValid && (
               <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600">
-                <span>⚠</span> Usia minimal untuk mengikuti tes adalah 15 tahun.
+                <span>⚠</span> Usia minimal untuk mengikuti konsultasi adalah 15 tahun.
               </p>
             )}
           </div>

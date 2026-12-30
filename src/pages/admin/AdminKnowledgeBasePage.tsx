@@ -19,6 +19,13 @@ import type {
 
 const HYPOTHESIS_IDS: readonly PenyakitId[] = ['P01', 'P02', 'P03'];
 
+function formatVersionStatus(status: KnowledgeVersion['status'] | undefined): string {
+  if (status === 'active') return 'Aktif';
+  if (status === 'draft') return 'Draft';
+  if (status === 'archived') return 'Arsip';
+  return '—';
+}
+
 export default function AdminKnowledgeBasePage() {
   const { repository } = useAdminAuth();
   const [versions, setVersions] = useState<KnowledgeVersion[]>([]);
@@ -228,7 +235,7 @@ export default function AdminKnowledgeBasePage() {
       setSelectedVersionId(activated.id);
       setRules(await repository.listRulesByVersion(activated.id));
       setStatusMsg(
-        `Versi "${activated.version_code}" diaktifkan secara atomik. Versi sebelumnya diarsipkan.`
+        `Versi "${activated.version_code}" berhasil diaktifkan. Versi sebelumnya telah diarsipkan.`
       );
     } catch (err) {
       setError(
@@ -248,12 +255,11 @@ export default function AdminKnowledgeBasePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[28px] leading-tight font-bold tracking-tight text-[#26352B]">
-            Basis Pengetahuan CF
+            Basis Pengetahuan
           </h1>
           <p className="mt-1 text-[13px] text-[#526458]">
-            Matriks dan tabel 53 aturan single-premise positif. Versi aktif
-            bersifat immutable; perubahan hanya melalui Draft dan aktivasi
-            eksplisit.
+            Matriks dan tabel aturan Metode Certainty Factor. Perubahan aturan
+            dilakukan melalui draft sebelum diaktifkan.
           </p>
         </div>
 
@@ -266,7 +272,7 @@ export default function AdminKnowledgeBasePage() {
           className="inline-flex h-[37px] cursor-pointer items-center gap-1.5 rounded bg-[#064E3B] px-4 text-xs font-semibold text-white transition hover:bg-[#053D2E]"
         >
           <Plus className="h-4 w-4" />
-          Buat Draft Versi Baru
+          Buat Draft Baru
         </button>
       </div>
 
@@ -287,14 +293,14 @@ export default function AdminKnowledgeBasePage() {
           >
             {versions.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.version_code} [{v.status.toUpperCase()}]
+                {v.version_code} · {formatVersionStatus(v.status)}
               </option>
             ))}
           </select>
 
           {selectedVersion && (
             <span
-              className={`rounded px-2.5 py-1 text-[11px] font-semibold uppercase ${
+              className={`rounded px-2.5 py-1 text-[11px] font-semibold ${
                 selectedVersion.status === 'active'
                   ? 'bg-[#ECF3EE] text-[#064E3B]'
                   : selectedVersion.status === 'draft'
@@ -302,7 +308,8 @@ export default function AdminKnowledgeBasePage() {
                     : 'bg-slate-100 text-slate-700'
               }`}
             >
-              {selectedVersion.status} · {rules.length} aturan
+              {formatVersionStatus(selectedVersion.status)} · {rules.length}{' '}
+              aturan
             </span>
           )}
 
@@ -343,7 +350,7 @@ export default function AdminKnowledgeBasePage() {
             }`}
           >
             <TableIcon className="h-3.5 w-3.5" />
-            Tabel ({rules.length})
+            Tabel
           </button>
         </div>
       </section>
@@ -377,8 +384,8 @@ export default function AdminKnowledgeBasePage() {
             {viewMode === 'matrix' ? (
               <div className="overflow-x-auto">
                 <p className="mb-3 text-xs text-[#526458]">
-                  Tanda <code>—</code> berarti tidak ada relasi aturan (berbeda
-                  dari nilai <code>0</code>). Klik sel untuk melihat detail
+                  Tanda <code>—</code> menunjukkan tidak ada relasi aturan. Klik
+                  sel untuk melihat detail
                   {isDraft ? ' atau mengubah bobot draft' : ''}.
                 </p>
                 <table className="w-full min-w-[540px] border-collapse text-left">
@@ -439,10 +446,10 @@ export default function AdminKnowledgeBasePage() {
                 <table className="w-full min-w-[540px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[#DCE6DF] text-[11px] font-bold tracking-[0.6px] text-[#26352B] uppercase">
-                      <th className="px-3 py-2.5">Rule ID</th>
+                      <th className="px-3 py-2.5">Kode Aturan</th>
                       <th className="px-3 py-2.5">Hipotesis</th>
                       <th className="px-3 py-2.5">Gejala</th>
-                      <th className="px-3 py-2.5 text-right">CF Pakar</th>
+                      <th className="px-3 py-2.5 text-right">Nilai CF Pakar</th>
                       <th className="px-3 py-2.5">Referensi</th>
                     </tr>
                   </thead>
@@ -483,19 +490,20 @@ export default function AdminKnowledgeBasePage() {
           {/* Panel Detail Sel / Editor Draft */}
           <aside className="rounded-[6px] bg-white p-4">
             <h2 className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              Inspeksi Sel Aturan
+              Detail Aturan
             </h2>
             {!selectedCell ? (
               <p className="mt-3 text-[13px] text-[#526458]">
                 Pilih salah satu sel pada matriks atau baris tabel untuk melihat
-                metadata aturan (Rule ID, gejala, hipotesis, CF Pakar, dan
-                status versi).
+                detail aturan.
               </p>
             ) : (
               <div className="mt-3 space-y-3 text-[13px]">
                 <dl className="space-y-1.5 rounded border border-[#DCE6DF] bg-[#F4F7F5] p-3 text-xs">
                   <div className="flex justify-between gap-2">
-                    <dt className="font-semibold text-[#526458]">Rule ID</dt>
+                    <dt className="font-semibold text-[#526458]">
+                      Kode Aturan
+                    </dt>
                     <dd className="font-mono font-bold text-[#26352B]">
                       R-{selectedCell.penyakitId}-{selectedCell.gejalaId}
                     </dd>
@@ -515,18 +523,19 @@ export default function AdminKnowledgeBasePage() {
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="font-semibold text-[#526458]">CF Pakar</dt>
+                    <dt className="font-semibold text-[#526458]">
+                      Nilai CF Pakar
+                    </dt>
                     <dd className="font-mono font-bold text-[#064E3B]">
                       {selectedRule
                         ? selectedRule.cf_pakar.toFixed(2)
-                        : 'Tidak ada relasi (—)'}
+                        : 'Tidak ada relasi'}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="font-semibold text-[#526458]">Versi</dt>
-                    <dd className="font-mono text-[#26352B]">
-                      {selectedVersion?.version_code} ({selectedVersion?.status}
-                      )
+                    <dt className="font-semibold text-[#526458]">Status</dt>
+                    <dd className="font-medium text-[#26352B]">
+                      {formatVersionStatus(selectedVersion?.status)}
                     </dd>
                   </div>
                 </dl>
@@ -585,10 +594,9 @@ export default function AdminKnowledgeBasePage() {
                   </div>
                 ) : (
                   <p className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-                    Versi <strong>{selectedVersion?.status}</strong> bersifat
-                    read-only (immutable). Klik{' '}
-                    <strong>Buat Draft Versi Baru</strong> untuk mengusulkan
-                    perubahan.
+                    Versi ini tidak dapat diubah langsung. Klik{' '}
+                    <strong>Buat Draft Baru</strong> untuk menyusun perubahan
+                    aturan.
                   </p>
                 )}
               </div>
@@ -611,7 +619,7 @@ export default function AdminKnowledgeBasePage() {
                 id="create-draft-title"
                 className="text-base font-bold text-[#26352B]"
               >
-                Buat Draft Versi Baru
+                Buat Draft Baru
               </h2>
               <button
                 type="button"
@@ -644,7 +652,7 @@ export default function AdminKnowledgeBasePage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="mis. v1.1-draft"
+                  placeholder="mis. revisi-2026-01"
                   value={draftCode}
                   onChange={(e) => setDraftCode(e.target.value)}
                   className="h-[37px] w-full rounded border border-[#DCE6DF] px-3 text-sm outline-none focus:border-[#064E3B]"
@@ -652,7 +660,7 @@ export default function AdminKnowledgeBasePage() {
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase">
-                  Sumber Referensi (Wajib)
+                  Sumber Referensi
                 </label>
                 <input
                   type="text"

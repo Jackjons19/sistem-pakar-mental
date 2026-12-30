@@ -32,7 +32,7 @@ export default function AdminConditionsPage() {
       .catch((err: unknown) => {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : 'Gagal memuat master kondisi.'
+            err instanceof Error ? err.message : 'Gagal memuat data kondisi.'
           );
           setLoading(false);
         }
@@ -69,7 +69,7 @@ export default function AdminConditionsPage() {
         prev.map((row) => (row.id === updated.id ? updated : row))
       );
       setEditingItem(null);
-      setStatusMsg(`Metadata kondisi ${updated.id} berhasil diperbarui.`);
+      setStatusMsg(`Data kondisi ${updated.id} berhasil diperbarui.`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Gagal menyimpan perubahan.'
@@ -83,12 +83,11 @@ export default function AdminConditionsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-[28px] leading-tight font-bold tracking-tight text-[#26352B]">
-          Master Kondisi
+          Data Kondisi
         </h1>
         <p className="mt-1 text-[13px] text-[#526458]">
-          3 hipotesis tetap (<code>P01</code>, <code>P02</code>,{' '}
-          <code>P03</code>). Edit dibatasi pada metadata deskriptif agar struktur
-          inferensi tetap konsisten.
+          Kelola informasi deskriptif dan rekomendasi penanganan untuk tiga
+          kondisi kesehatan mental.
         </p>
       </div>
 
@@ -112,7 +111,7 @@ export default function AdminConditionsPage() {
 
       <section className="rounded-[6px] bg-white p-4">
         {loading ? (
-          <p className="py-4 text-sm text-[#526458]">Memuat master kondisi…</p>
+          <p className="py-4 text-sm text-[#526458]">Memuat data kondisi…</p>
         ) : items.length === 0 ? (
           <p className="py-6 text-center text-sm text-[#526458]">
             Belum ada data kondisi.
@@ -125,7 +124,7 @@ export default function AdminConditionsPage() {
                   <th className="px-3 py-2.5">Kode</th>
                   <th className="px-3 py-2.5">Nama Kondisi</th>
                   <th className="px-3 py-2.5">Deskripsi</th>
-                  <th className="px-3 py-2.5">Ringkasan Solusi (K1–K3)</th>
+                  <th className="px-3 py-2.5">Ringkasan Rekomendasi</th>
                   <th className="px-3 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
@@ -143,15 +142,15 @@ export default function AdminConditionsPage() {
                     </td>
                     <td className="px-3 py-3 text-xs text-[#526458] space-y-1">
                       <p>
-                        <strong className="text-[#26352B]">K1:</strong>{' '}
+                        <strong className="text-[#26352B]">Ringan:</strong>{' '}
                         {item.solusi_ringan || '—'}
                       </p>
                       <p>
-                        <strong className="text-[#26352B]">K2:</strong>{' '}
+                        <strong className="text-[#26352B]">Sedang:</strong>{' '}
                         {item.solusi_sedang || '—'}
                       </p>
                       <p>
-                        <strong className="text-[#26352B]">K3:</strong>{' '}
+                        <strong className="text-[#26352B]">Berat:</strong>{' '}
                         {item.solusi_berat || '—'}
                       </p>
                     </td>
@@ -238,7 +237,7 @@ export default function AdminConditionsPage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase">
-                    Solusi K1
+                    Rekomendasi Ringan
                   </label>
                   <textarea
                     rows={3}
@@ -251,7 +250,7 @@ export default function AdminConditionsPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase">
-                    Solusi K2
+                    Rekomendasi Sedang
                   </label>
                   <textarea
                     rows={3}
@@ -264,7 +263,7 @@ export default function AdminConditionsPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-bold tracking-[0.5px] text-[#526458] uppercase">
-                    Solusi K3
+                    Rekomendasi Berat
                   </label>
                   <textarea
                     rows={3}

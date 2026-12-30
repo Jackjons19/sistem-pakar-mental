@@ -24,11 +24,11 @@ import { useAdminAuth } from './AdminAuthContext';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/kondisi', label: 'Master Kondisi', icon: Brain, end: false },
-  { to: '/admin/gejala', label: 'Gejala & Skala', icon: ListChecks, end: false },
+  { to: '/admin/kondisi', label: 'Data Kondisi', icon: Brain, end: false },
+  { to: '/admin/gejala', label: 'Data Gejala', icon: ListChecks, end: false },
   {
     to: '/admin/basis-pengetahuan',
-    label: 'Basis Pengetahuan CF',
+    label: 'Basis Pengetahuan',
     icon: Grid3X3,
     end: false,
   },
@@ -42,9 +42,9 @@ const NAV_ITEMS = [
 
 const ROUTE_BREADCRUMBS: Record<string, string> = {
   '/admin': 'Dashboard',
-  '/admin/kondisi': 'Master Kondisi',
-  '/admin/gejala': 'Gejala & Skala',
-  '/admin/basis-pengetahuan': 'Basis Pengetahuan CF',
+  '/admin/kondisi': 'Data Kondisi',
+  '/admin/gejala': 'Data Gejala',
+  '/admin/basis-pengetahuan': 'Basis Pengetahuan',
   '/admin/simulasi-cf': 'Simulasi Konsultasi',
 };
 
@@ -167,22 +167,18 @@ export default function AdminLayout() {
         </div>
 
         <div className="flex items-center gap-3">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[11px] font-semibold ${
-              isFixture
-                ? 'bg-amber-50 text-amber-900 border border-amber-200'
-                : 'bg-[#ECF3EE] text-[#064E3B]'
+          {isFixture && (
+            <span className="inline-flex items-center gap-1.5 rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              Mode Pengujian
+            </span>
+          )}
+
+          <div
+            className={`hidden items-center gap-2 sm:flex ${
+              isFixture ? 'border-l border-[#DCE6DF] pl-3' : ''
             }`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isFixture ? 'bg-amber-500' : 'bg-[#064E3B]'
-              }`}
-            />
-            {isFixture ? 'Development / Fixture Mode' : 'Supabase Live'}
-          </span>
-
-          <div className="hidden items-center gap-2 border-l border-[#DCE6DF] pl-3 sm:flex">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#064E3B] text-xs font-bold text-white uppercase">
               {session.email.slice(0, 1)}
             </span>

@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
           </span>
           <div>
             <p className="text-[11px] font-bold tracking-[0.6px] text-[#526458] uppercase">
-              MindCare · Sistem Pakar CF
+              MindCare · Sistem Pakar
             </p>
             <h1 className="text-xl font-bold text-[#26352B]">
               Login Administrator
@@ -59,8 +59,8 @@ export default function AdminLoginPage() {
         </div>
 
         <p className="mt-3 text-[13px] leading-relaxed text-[#526458]">
-          Masuk untuk mengelola master kondisi, gejala, basis pengetahuan
-          Certainty Factor, dan menjalankan simulasi konsultasi.
+          Masuk untuk mengelola data kondisi, data gejala, basis pengetahuan,
+          dan simulasi konsultasi.
         </p>
 
         {fixtureMode && (
@@ -68,11 +68,10 @@ export default function AdminLoginPage() {
             role="status"
             className="mt-4 rounded border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
           >
-            <p className="font-bold">Development / Fixture Mode Aktif</p>
+            <p className="font-bold">Mode Pengujian</p>
             <p className="mt-1">
-              Hanya untuk pengembangan lokal tanpa database produksi. Gunakan
-              email uji valid (mis. <code>admin@dev.local</code>) dan password
-              minimal 6 karakter. Email diawali <code>nonadmin@</code> ditolak.
+              Aplikasi berjalan dengan data pengujian lokal. Gunakan email uji
+              valid dan password minimal 6 karakter untuk masuk.
             </p>
           </div>
         )}
@@ -101,7 +100,7 @@ export default function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@dev.local"
+              placeholder="admin@mindcare.id"
               className="h-[37px] w-full rounded border border-[#DCE6DF] bg-white px-3 text-sm text-[#26352B] outline-none transition focus:border-[#064E3B]"
             />
           </div>

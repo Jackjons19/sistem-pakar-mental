@@ -44,7 +44,7 @@ export const conditions: Condition[] = [
   },
   {
     id: "kecemasan",
-    title: "Kecemasan (Anxiety)",
+    title: "Kecemasan",
     label: "Kecemasan",
     color: "#9362BE",
     image: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=900&q=85",
@@ -76,7 +76,7 @@ export const conditions: Condition[] = [
   },
   {
     id: "stres",
-    title: "Stres (Stress)",
+    title: "Stres",
     label: "Stres",
     color: "#FFBD4A",
     image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=900&q=85",

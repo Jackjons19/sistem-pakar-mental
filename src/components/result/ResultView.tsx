@@ -53,7 +53,7 @@ export function ResultView({
       >
         {/* Kartu Ringkasan Utama + Identitas User */}
         <section
-          aria-label="Ringkasan Hasil Diagnosa"
+          aria-label="Ringkasan Hasil Skrining"
           className="rounded-3xl border border-[#26352B]/12 bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-15px_rgba(2,44,34,0.18)] sm:p-7"
         >
           {/* Identitas User */}
@@ -105,37 +105,33 @@ export function ResultView({
                   }}
                 >
                   {!hasEvidence
-                    ? 'Tidak Ada Evidence Pendukung'
+                    ? 'Tidak Ada Dukungan Gejala'
                     : hasil.isSehat
-                      ? `${dominantKategori.id} · ${dominantKategori.label}`
-                      : `Indikasi Dominan · ${dominantKategori.id} (${dominantKategori.label})`}
+                      ? dominantKategori.label
+                      : `Hipotesis dengan Dukungan Tertinggi · ${dominantKategori.label}`}
                 </span>
 
                 <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#26352B] sm:text-2xl">
                   {!hasEvidence
-                    ? 'Tidak Ada Evidence Pendukung'
+                    ? 'Tidak Terdapat Dukungan Gejala'
                     : hasil.isSehat
-                      ? 'Indikasi Rendah (Rentang K0)'
+                      ? 'Indikasi Rendah'
                       : dominant.nama}
                 </h2>
 
                 <p className="mt-1 text-sm text-[#526458]">
                   {!hasEvidence
-                    ? 'Seluruh 21 gejala dijawab Tidak Pernah (CF = 0). Tidak ada hipotesis utama yang dipilih; hasil ini bukan kesimpulan bahwa kondisi pasti sehat secara klinis.'
+                    ? 'Tidak terdapat dukungan gejala berdasarkan jawaban yang diberikan. Hasil ini merupakan skrining awal dan bukan kesimpulan bahwa kondisi kamu pasti sehat secara klinis.'
                     : hasil.isSehat
-                      ? `Indikasi tertinggi tercatat pada ${dominant.nama} sebesar ${dominantPersentase.toFixed(1)}% (dalam rentang 0–25%).`
-                      : `Berdasarkan 21 gejala yang kamu isi, indikasi tertinggi mengarah pada ${dominant.nama} dengan tingkat keyakinan ${dominantPersentase.toFixed(1)}%.`}
+                      ? `Indikasi tertinggi tercatat pada ${dominant.nama} sebesar ${dominantPersentase.toFixed(1)}% pada rentang rendah.`
+                      : `Berdasarkan 21 gejala yang kamu isi, dukungan tertinggi mengarah pada ${dominant.nama} dengan tingkat keyakinan ${dominantPersentase.toFixed(1)}%.`}
                 </p>
               </div>
             </div>
 
             <div className="flex shrink-0 flex-row items-baseline justify-between rounded-2xl border border-[#26352B]/12 bg-[#E5F3E8]/60 px-5 py-3.5 sm:flex-col sm:items-end">
               <span className="text-[11px] font-bold tracking-wide text-[#526458] uppercase">
-                {!hasEvidence
-                  ? 'Status Evidence'
-                  : hasil.isSehat
-                    ? 'Skor Tertinggi'
-                    : 'Keyakinan CF'}
+                Tingkat Keyakinan
               </span>
               <span className="text-3xl font-black text-[#26352B]">
                 {dominantPersentase.toFixed(1)}%
@@ -154,7 +150,7 @@ export function ResultView({
               className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#26352B] px-5 py-3 text-sm font-bold text-[#FFFFFF] shadow-[0_5px_0_0_#17251D] transition hover:-translate-y-0.5 hover:bg-[#064E3B] active:translate-y-0.5"
             >
               <Printer className="h-4 w-4" />
-              <span>Cetak Hasil Diagnosa (PDF)</span>
+              <span>Cetak Hasil Skrining</span>
             </button>
 
             <button
@@ -163,7 +159,7 @@ export function ResultView({
               className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#26352B]/20 bg-[#FFFFFF] px-5 py-3 text-sm font-bold text-[#26352B] shadow-[0_4px_0_0_rgba(38,53,43,0.14)] transition hover:-translate-y-0.5 hover:border-[#26352B]/40 active:translate-y-0.5"
             >
               <RotateCcw className="h-4 w-4" />
-              <span>Diagnosa Ulang</span>
+              <span>Konsultasi Ulang</span>
             </button>
 
             <button
@@ -183,10 +179,10 @@ export function ResultView({
         >
           <div className="mb-4">
             <h3 className="text-base font-extrabold text-[#26352B] sm:text-lg">
-              Perbandingan Tingkat Keyakinan (3 Kondisi)
+              Perbandingan Tingkat Keyakinan
             </h3>
             <p className="mt-0.5 text-xs text-[#657269] sm:text-sm">
-              Persentase keyakinan Certainty Factor untuk Depresi, Kecemasan,
+              Tingkat keyakinan Metode Certainty Factor untuk Depresi, Kecemasan,
               dan Stres.
             </p>
           </div>
@@ -200,7 +196,9 @@ export function ResultView({
                 persentase={item.persentase}
                 cfAkhir={item.cfAkhir}
                 kategori={item.kategori.id}
-                namaKategori={item.kategori.label}
+                namaKategori={
+                  hasEvidence ? item.kategori.label : 'Tidak Ada Dukungan'
+                }
                 isDominant={hasEvidence && !hasil.isSehat && idx === 0}
                 delay={idx * 0.12}
               />
