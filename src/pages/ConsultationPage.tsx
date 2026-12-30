@@ -1,12 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import mockGejala from '../data/mockGejala.json';
 import {
+  CF_RULES,
   prosesDiagnosisCF,
   type GejalaInput,
   type HasilDiagnosis,
   type RuleCFInput,
 } from '../lib/certaintyFactor';
+import {
+  KnowledgeLoadError,
+  ambilBasisPengetahuanAktif,
+  isFixtureModeEnabled,
+  simpanRiwayat,
+  type KnowledgeLoadErrorCode,
+} from '../lib/supabaseClient';
 import type { RiwayatKonsultasiInsert } from '../types/database';
 import {
   BiodataForm,
@@ -19,38 +27,53 @@ import {
 import { ResultView } from '../components/result/ResultView';
 import { toSkalaUser } from '../components/result/resultTheme';
 
-const hasSupabaseEnv = Boolean(
-  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
-);
+interface KnowledgeLoadState {
+  status: 'loading' | 'ready' | 'error';
+  source: 'supabase' | 'fixture' | null;
+  versionId: number | null;
+  versionCode: string | null;
+  errorCode: KnowledgeLoadErrorCode | null;
+  errorMessage: string | null;
+}
 
 async function saveDiagnosisHistory(
   biodata: BiodataUser,
   hasil: HasilDiagnosis,
-  jawaban: Record<string, number>
-): Promise<void> {
-  if (!hasSupabaseEnv) return;
+  jawaban: Record<string, number>,
+  versionId: number | null,
+  source: 'supabase' | 'fixture' | null
+): Promise<string | null> {
+  if (source !== 'supabase') return null;
   const top = hasil.penyakitUtama;
 
   const payload: RiwayatKonsultasiInsert = {
+    version_id: versionId,
     nama_pengguna: biodata.namaInisial.trim() || 'Anonim',
     usia: typeof biodata.usia === 'number' ? biodata.usia : 0,
     jenis_kelamin: biodata.jenisKelamin || '-',
-    penyakit_tertinggi: hasil.isSehat ? 'Sehat / Normal' : top.nama,
-    nilai_cf_tertinggi: top.cfAkhir,
-    persentase_cf: top.persentase,
+    penyakit_tertinggi: !hasil.hasSupportingEvidence || !top
+      ? 'Tidak Ada Evidence Pendukung'
+      : hasil.isSehat
+        ? 'Sehat / Normal'
+        : top.nama,
+    nilai_cf_tertinggi: top?.cfAkhir ?? 0,
+    persentase_cf: top?.persentase ?? 0,
     detail_perhitungan: {
+      hasSupportingEvidence: hasil.hasSupportingEvidence,
       isSehat: hasil.isSehat,
-      penyakitUtama: top.nama,
+      penyakitUtama: top?.nama ?? null,
       semuaHasil: hasil.semuaHasil,
       jawaban,
     },
   };
 
   try {
-    const { simpanRiwayat } = await import('../lib/supabaseClient');
     await simpanRiwayat(payload);
-  } catch {
-    // Silent fallback agar UI tidak crash ketika offline atau Supabase belum aktif
+    return null;
+  } catch (err) {
+    return err instanceof Error
+      ? err.message
+      : 'Riwayat konsultasi gagal disimpan ke database.';
   }
 }
 
@@ -64,10 +87,33 @@ export default function ConsultationPage() {
     jenisKelamin: '',
   });
   const [jawaban, setJawaban] = useState<Record<string, number>>({});
-  const [gejalaList, setGejalaList] = useState<GejalaItem[]>(
-    mockGejala as GejalaItem[]
+  const fixtureEnabled = isFixtureModeEnabled();
+  const [gejalaList, setGejalaList] = useState<GejalaItem[]>(() =>
+    fixtureEnabled ? (mockGejala as GejalaItem[]) : []
   );
-  const [rulesCF, setRulesCF] = useState<RuleCFInput[] | null>(null);
+  const [rulesCF, setRulesCF] = useState<RuleCFInput[]>(() =>
+    fixtureEnabled ? [...CF_RULES] : []
+  );
+  const [knowledgeState, setKnowledgeState] = useState<KnowledgeLoadState>(() =>
+    fixtureEnabled
+      ? {
+          status: 'ready',
+          source: 'fixture',
+          versionId: null,
+          versionCode: 'fixture-local',
+          errorCode: null,
+          errorMessage: null,
+        }
+      : {
+          status: 'loading',
+          source: null,
+          versionId: null,
+          versionCode: null,
+          errorCode: null,
+          errorMessage: null,
+        }
+  );
+  const [saveWarning, setSaveWarning] = useState<string | null>(null);
   const [hasilDiagnosis, setHasilDiagnosis] = useState<HasilDiagnosis | null>(
     null
   );
@@ -75,46 +121,102 @@ export default function ConsultationPage() {
     () => new Date()
   );
 
-  // Ambil daftar gejala dan aturan CF dari Supabase jika env aktif, dengan fallback otomatis
+  const fetchFromSupabase = useCallback(async () => {
+    try {
+      const bundle = await ambilBasisPengetahuanAktif();
+      setGejalaList(
+        bundle.gejala.map((g) => ({
+          id: g.id,
+          nama_gejala: g.nama_gejala,
+          kategori_terkait: g.kategori_terkait ?? '',
+          pertanyaan_kuesioner: g.pertanyaan_kuesioner ?? g.nama_gejala,
+        }))
+      );
+      setRulesCF(bundle.rules);
+      setKnowledgeState({
+        status: 'ready',
+        source: 'supabase',
+        versionId: bundle.version.id,
+        versionCode: bundle.version.version_code,
+        errorCode: null,
+        errorMessage: null,
+      });
+    } catch (err) {
+      const isTyped = err instanceof KnowledgeLoadError;
+      setGejalaList([]);
+      setRulesCF([]);
+      setKnowledgeState({
+        status: 'error',
+        source: null,
+        versionId: null,
+        versionCode: null,
+        errorCode: isTyped ? err.code : 'DB_UNAVAILABLE',
+        errorMessage:
+          err instanceof Error
+            ? err.message
+            : 'Database basis pengetahuan tidak dapat diakses saat ini.',
+      });
+    }
+  }, []);
+
+  const handleRetryLoad = useCallback(() => {
+    if (fixtureEnabled) return;
+    setKnowledgeState({
+      status: 'loading',
+      source: null,
+      versionId: null,
+      versionCode: null,
+      errorCode: null,
+      errorMessage: null,
+    });
+    void fetchFromSupabase();
+  }, [fetchFromSupabase, fixtureEnabled]);
+
   useEffect(() => {
-    if (!hasSupabaseEnv) return;
+    if (fixtureEnabled) return;
     let cancelled = false;
-
-    const loadMasterData = async () => {
-      try {
-        const { ambilGejala, ambilRuleCF } = await import(
-          '../lib/supabaseClient'
-        );
-        const [gejalaRows, ruleRows] = await Promise.all([
-          ambilGejala().catch(() => []),
-          ambilRuleCF().catch(() => []),
-        ]);
+    ambilBasisPengetahuanAktif()
+      .then((bundle) => {
         if (cancelled) return;
-
-        if (gejalaRows.length > 0) {
-          setGejalaList(
-            gejalaRows.map((g) => ({
-              id: g.id,
-              nama_gejala: g.nama_gejala,
-              kategori_terkait: g.kategori_terkait ?? '',
-              pertanyaan_kuesioner: g.pertanyaan_kuesioner ?? g.nama_gejala,
-            }))
-          );
-        }
-
-        if (ruleRows.length > 0) {
-          setRulesCF(ruleRows);
-        }
-      } catch {
-        // Tetap gunakan mockGejala.json & CF_RULES secara otomatis
-      }
-    };
-
-    void loadMasterData();
+        setGejalaList(
+          bundle.gejala.map((g) => ({
+            id: g.id,
+            nama_gejala: g.nama_gejala,
+            kategori_terkait: g.kategori_terkait ?? '',
+            pertanyaan_kuesioner: g.pertanyaan_kuesioner ?? g.nama_gejala,
+          }))
+        );
+        setRulesCF(bundle.rules);
+        setKnowledgeState({
+          status: 'ready',
+          source: 'supabase',
+          versionId: bundle.version.id,
+          versionCode: bundle.version.version_code,
+          errorCode: null,
+          errorMessage: null,
+        });
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        const isTyped = err instanceof KnowledgeLoadError;
+        setGejalaList([]);
+        setRulesCF([]);
+        setKnowledgeState({
+          status: 'error',
+          source: null,
+          versionId: null,
+          versionCode: null,
+          errorCode: isTyped ? err.code : 'DB_UNAVAILABLE',
+          errorMessage:
+            err instanceof Error
+              ? err.message
+              : 'Database basis pengetahuan tidak dapat diakses saat ini.',
+        });
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fixtureEnabled]);
 
   const handleBiodataSubmit = (data: BiodataUser) => {
     setBiodata(data);
@@ -129,6 +231,8 @@ export default function ConsultationPage() {
   };
 
   const handleFinishQuestionnaire = () => {
+    if (knowledgeState.status !== 'ready' || rulesCF.length === 0) return;
+
     const seenIds = new Set<string>();
     const inputGejala: GejalaInput[] = [];
 
@@ -148,21 +252,28 @@ export default function ConsultationPage() {
       });
     }
 
-    const hasil =
-      rulesCF && rulesCF.length > 0
-        ? prosesDiagnosisCF(inputGejala, rulesCF)
-        : prosesDiagnosisCF(inputGejala);
+    const hasil = prosesDiagnosisCF(inputGejala, rulesCF);
     setHasilDiagnosis(hasil);
     setTanggalKonsultasi(new Date());
+    setSaveWarning(null);
     setStep('result');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    void saveDiagnosisHistory(biodata, hasil, jawaban);
+    void saveDiagnosisHistory(
+      biodata,
+      hasil,
+      jawaban,
+      knowledgeState.versionId,
+      knowledgeState.source
+    ).then((warning) => {
+      if (warning) setSaveWarning(warning);
+    });
   };
 
   const handleReset = () => {
     setJawaban({});
     setHasilDiagnosis(null);
+    setSaveWarning(null);
     setStep('biodata');
   };
 
@@ -505,12 +616,86 @@ export default function ConsultationPage() {
           </div>
         </div>
 
+        {/* Status Sumber Basis Pengetahuan (Eksplisit, Tanpa Fallback Diam-Diam) */}
+        {knowledgeState.status === 'ready' && (
+          <div className="mb-4 flex justify-center print:hidden">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                knowledgeState.source === 'fixture'
+                  ? 'border-amber-300 bg-amber-50 text-amber-900'
+                  : 'border-[#26352B]/15 bg-[#FFFFFF]/90 text-[#26352B]'
+              }`}
+            >
+              <span>
+                {knowledgeState.source === 'fixture'
+                  ? 'Mode Fixture Lokal (Non-DB)'
+                  : `Basis Pengetahuan Aktif: ${knowledgeState.versionCode}`}
+              </span>
+            </span>
+          </div>
+        )}
+
+        {saveWarning && step === 'result' && (
+          <div
+            role="status"
+            className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 print:hidden"
+          >
+            <strong>Catatan penyimpanan:</strong> {saveWarning}
+          </div>
+        )}
+
+        {/* Loading / Error State Basis Pengetahuan */}
+        {knowledgeState.status === 'loading' && (
+          <section
+            aria-label="Memuat Basis Pengetahuan"
+            className="rounded-3xl border border-[#26352B]/12 bg-[#FFFFFF] p-8 text-center shadow-sm"
+          >
+            <p className="text-sm font-bold text-[#26352B]">
+              Memuat master gejala dan basis pengetahuan aktif dari database…
+            </p>
+            <p className="mt-1 text-xs text-[#657269]">
+              Mohon tunggu sebentar.
+            </p>
+          </section>
+        )}
+
+        {knowledgeState.status === 'error' && (
+          <section
+            role="alert"
+            aria-label="Kesalahan Basis Pengetahuan"
+            className="rounded-3xl border border-rose-200 bg-[#FFFFFF] p-6 text-center shadow-sm sm:p-8"
+          >
+            <span className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-800">
+              {knowledgeState.errorCode === 'KNOWLEDGE_INVALID'
+                ? 'Basis Pengetahuan Tidak Valid / Kosong'
+                : 'Database Tidak Tersedia'}
+            </span>
+            <h2 className="mt-3 text-lg font-extrabold text-[#26352B]">
+              {knowledgeState.errorCode === 'KNOWLEDGE_INVALID'
+                ? 'Basis Pengetahuan Aktif Belum Siap'
+                : 'Gagal Menghubungi Database MindCare'}
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#526458] sm:text-sm">
+              {knowledgeState.errorMessage}
+            </p>
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={handleRetryLoad}
+                className="cursor-pointer rounded-2xl bg-[#26352B] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] shadow-[0_4px_0_0_#17251D] transition hover:bg-[#064E3B]"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* Konten Utama Berdasarkan Tahap */}
-        {step === 'biodata' && (
+        {knowledgeState.status === 'ready' && step === 'biodata' && (
           <BiodataForm initialData={biodata} onNext={handleBiodataSubmit} />
         )}
 
-        {step === 'questionnaire' && (
+        {knowledgeState.status === 'ready' && step === 'questionnaire' && (
           <QuestionnaireStepper
             gejalaList={gejalaList}
             answers={jawaban}
@@ -520,7 +705,7 @@ export default function ConsultationPage() {
           />
         )}
 
-        {step === 'result' && hasilDiagnosis && (
+        {knowledgeState.status === 'ready' && step === 'result' && hasilDiagnosis && (
           <ResultView
             biodata={biodata}
             hasil={hasilDiagnosis}
